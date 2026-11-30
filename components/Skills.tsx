@@ -44,7 +44,8 @@ export default function Skills() {
         Skills
       </h2>
 
-      <ul className="mt-8 flex flex-wrap justify-center gap-8 sm:gap-10">
+      {/* gap-y is larger than the tooltip height so a tooltip never covers the row above */}
+      <ul className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-14 sm:gap-x-10">
         {skills.map(({ name, Icon }) => (
           <li key={name}>
             {/* tabIndex lets keyboard users (and a tap on phones) focus the icon to see its name */}
