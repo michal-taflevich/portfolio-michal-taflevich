@@ -10,7 +10,8 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label="Toggle dark mode"
       title="Toggle dark mode"
-      className="fixed bottom-4 left-4 z-10 rounded-full p-3 text-zinc-800 transition-colors hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800"
+      // Solid background + shadow so the button stays readable when text scrolls under it.
+      className="fixed bottom-4 left-4 z-10 rounded-full bg-zinc-200 p-3 text-zinc-800 shadow-md transition-colors hover:bg-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
     >
       {/* Both icons are always rendered; CSS shows the right one.
           In dark mode: sun ("switch to light"). In light mode: moon ("switch to dark"). */}
