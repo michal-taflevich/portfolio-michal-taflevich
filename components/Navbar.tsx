@@ -7,7 +7,7 @@ export default function Navbar() {
   return (
     // sticky top-0: stays at the top of the screen while scrolling.
     // Solid background so page text scrolling underneath doesn't mix with it.
-    <header className="sticky top-0 z-20 border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-black">
+    <header className="sticky top-0 z-20 font-sans border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-black">
       {/* 3 columns: [empty | items | toggle]. The side columns have the same width,
           so the items are exactly centered and never touch the toggle.
           On very small phones (under 390px) the empty column is dropped to make room. */}
