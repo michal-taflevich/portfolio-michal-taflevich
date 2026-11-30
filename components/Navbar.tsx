@@ -1,7 +1,19 @@
 import ThemeToggle from "@/components/ThemeToggle";
 
-// To add a navbar item, add it here.
-export const navItems = ["Home", "About", "Skills", "Projects", "Contact"];
+type NavItem = {
+  label: string;
+  // The id of the section to scroll to. No href = the section doesn't exist yet (plain text).
+  href?: string;
+};
+
+// To add a navbar item, add it here. When a new section is built, give its item an href.
+export const navItems: NavItem[] = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Projects" },
+  { label: "Contact" },
+];
 
 export default function Navbar() {
   return (
@@ -15,11 +27,21 @@ export default function Navbar() {
         <div aria-hidden="true" className="hidden min-[390px]:block" />
 
         <nav aria-label="Main" className="justify-self-center">
-          {/* Plain text for now; they become links in a later PR. */}
           {/* Text and gaps grow with the screen: tiny phones → regular phones → desktop */}
           <ul className="flex gap-1.5 text-[13px] font-medium min-[390px]:gap-3 min-[390px]:text-sm text-zinc-700 sm:gap-10 sm:text-base dark:text-zinc-200">
-            {navItems.map((item) => (
-              <li key={item}>{item}</li>
+            {navItems.map(({ label, href }) => (
+              <li key={label}>
+                {href ? (
+                  <a
+                    href={href}
+                    className="underline-offset-8 transition-colors hover:text-black hover:underline dark:hover:text-white"
+                  >
+                    {label}
+                  </a>
+                ) : (
+                  label
+                )}
+              </li>
             ))}
           </ul>
         </nav>
