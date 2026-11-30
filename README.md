@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 | Command                | Tool                           | What it does                                                |
 | ---------------------- | ------------------------------ | ----------------------------------------------------------- |
-| `npm run ci`           | All of the below               | Runs typecheck, lint, format check and tests, in that order |
+| `npm run validate`     | All of the below               | Runs lint, format check, typecheck and tests, in that order |
 | `npm run fix`          | ESLint + Prettier              | Fixes lint problems it can and formats all files            |
 | `npm run format`       | Prettier (formatter)           | Formats all files                                           |
 | `npm run format:check` | Prettier                       | Checks formatting without changing files                    |
@@ -49,4 +49,4 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | `npm test`             | Vitest + React Testing Library | Runs the tests in `__tests__/`                              |
 | `npm run test:watch`   | Vitest                         | Runs the tests again whenever a file changes                |
 
-Note: run the full check with `npm run ci`. Plain `npm ci` is a different, built-in npm command that only installs dependencies.
+Run the full check with `npm run validate`. CI runs the same command on every push and pull request.

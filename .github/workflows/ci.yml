@@ -1,12 +1,12 @@
 name: CI
 
+# Runs on every push (any branch) and on every pull request.
 on:
   push:
-    branches: [main]
   pull_request:
 
 jobs:
-  checks:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -19,14 +19,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Formatter (Prettier)
-        run: npm run format:check
-
-      - name: Linter (ESLint)
-        run: npm run lint
-
-      - name: TypeScript
-        run: npm run typecheck
-
-      - name: Tests (Vitest)
-        run: npm test
+      # Lint, format check, TypeScript check and tests.
+      - name: Validate
+        run: npm run validate
