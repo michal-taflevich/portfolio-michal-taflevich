@@ -1,6 +1,6 @@
 "use client";
 
-import { FaMoon, FaSun } from "react-icons/fa6";
+import { BsMoonFill, BsSunFill } from "react-icons/bs";
 import { toggleTheme } from "@/lib/theme";
 
 export default function ThemeToggle() {
@@ -14,8 +14,8 @@ export default function ThemeToggle() {
     >
       {/* Both icons are always rendered; CSS shows the right one.
           In dark mode: sun ("switch to light"). In light mode: moon ("switch to dark"). */}
-      <FaSun aria-hidden="true" className="hidden size-5 dark:block" />
-      <FaMoon aria-hidden="true" className="block size-5 dark:hidden" />
+      <BsSunFill aria-hidden="true" className="hidden size-5 dark:block" />
+      <BsMoonFill aria-hidden="true" className="block size-5 dark:hidden" />
     </button>
   );
 }
