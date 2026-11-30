@@ -1,3 +1,5 @@
+import Skills from "@/components/Skills";
+
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-6 py-24 font-sans dark:bg-black">
@@ -25,6 +27,8 @@ export default function Home() {
           website is one of them.
         </p>
       </section>
+
+      <Skills />
     </main>
   );
 }
