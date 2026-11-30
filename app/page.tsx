@@ -8,10 +8,10 @@ export default function Home() {
         Computer Science Student
       </p>
 
-      <section aria-labelledby="about-heading" className="mt-16 max-w-2xl text-center">
+      <section aria-labelledby="about-heading" className="mt-16 w-full max-w-2xl">
         <h2
           id="about-heading"
-          className="text-2xl font-semibold tracking-tight text-black dark:text-zinc-50"
+          className="text-center text-2xl font-semibold tracking-tight text-black dark:text-zinc-50"
         >
           About Me
         </h2>
