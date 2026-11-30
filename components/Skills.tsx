@@ -36,7 +36,11 @@ export const skills: Skill[] = [
 
 export default function Skills() {
   return (
-    <section aria-labelledby="skills-heading" className="mt-16 w-full max-w-2xl">
+    <section
+      id="skills"
+      aria-labelledby="skills-heading"
+      className="scroll-mt-20 mt-16 w-full max-w-2xl"
+    >
       <h2
         id="skills-heading"
         className="text-center text-2xl font-semibold tracking-tight text-black dark:text-zinc-50"

@@ -21,3 +21,10 @@ test("renders the About Me section", () => {
   expect(screen.getByRole("heading", { level: 2, name: "About Me" })).toBeDefined();
   expect(screen.getByText(/third-year Computer Science student/)).toBeDefined();
 });
+
+test("has the section ids the navbar links point to", () => {
+  const { container } = render(<Home />);
+  for (const id of ["home", "about", "skills"]) {
+    expect(container.querySelector(`#${id}`)).not.toBeNull();
+  }
+});
