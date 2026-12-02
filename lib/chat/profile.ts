@@ -19,13 +19,14 @@ export const profile = {
   education: "Third-year B.Sc. student in Computer Science at HIT (Holon Institute of Technology)",
   // Taken from the Skills section, so the site and the chat always agree.
   skills: skills.map((skill) => skill.name),
-  knowledgeAreas: ["Machine learning", "Client-server systems"],
   interests: "Full-stack development: both frontend and backend",
   lookingFor: "A student position",
   projects: [
     "This portfolio website (Next.js, React, TypeScript, Tailwind CSS)",
     "Cost Manager: a website for managing expenses (in development)",
     "Smart Parking: a smart parking system (in development)",
+    "Machine Learning: a machine learning project",
+    "Client Server: a client-server project",
   ],
   github: "https://github.com/michaltap2003-sketch",
   linkedin: "https://www.linkedin.com/in/michal-taflevich-a15a5244a/",

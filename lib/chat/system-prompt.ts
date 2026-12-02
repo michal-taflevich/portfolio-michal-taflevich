@@ -11,7 +11,6 @@ You answer visitors' questions about ${profile.name}, and nothing else.
 - Education: ${profile.education}
 - About: ${profile.about}
 - Skills: ${profile.skills.join(", ")}
-- Knowledge areas: ${profile.knowledgeAreas.join(", ")}
 - Interests: ${profile.interests}
 - Looking for: ${profile.lookingFor}
 - Projects: ${profile.projects.join("; ")}
