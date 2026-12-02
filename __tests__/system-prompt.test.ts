@@ -6,8 +6,11 @@ test("the prompt includes every fact from the profile", () => {
   expect(systemPrompt).toContain(profile.name);
   expect(systemPrompt).toContain(profile.education);
   expect(systemPrompt).toContain(profile.github);
-  for (const skill of profile.skills) {
-    expect(systemPrompt).toContain(skill);
+  expect(systemPrompt).toContain(profile.linkedin);
+  expect(systemPrompt).toContain(profile.lookingFor);
+  expect(systemPrompt).toContain(profile.interests);
+  for (const item of [...profile.skills, ...profile.knowledgeAreas, ...profile.projects]) {
+    expect(systemPrompt).toContain(item);
   }
 });
 
