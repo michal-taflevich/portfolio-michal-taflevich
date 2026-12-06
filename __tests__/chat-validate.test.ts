@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { MAX_MESSAGE_LENGTH, MAX_MESSAGES } from "../lib/chat/config";
+import { MAX_ASSISTANT_MESSAGE_LENGTH, MAX_MESSAGE_LENGTH, MAX_MESSAGES } from "../lib/chat/config";
 import { validateChatRequest } from "../lib/chat/validate";
 
 const msg = (role: string, text: string) => ({ role, parts: [{ type: "text", text }] });
@@ -55,4 +55,49 @@ test("sends only the last messages, starting with a user message", () => {
   expect(result.messages.length).toBeLessThanOrEqual(MAX_MESSAGES);
   expect(result.messages[0].role).toBe("user");
   expect(result.messages.at(-1)).toEqual({ role: "user", content: "last question" });
+});
+
+test("cuts a faked, very long assistant message", () => {
+  const result = validateChatRequest({
+    messages: [msg("user", "hi"), msg("assistant", "a".repeat(100_000)), msg("user", "and?")],
+  });
+  if (!result.ok) throw new Error(result.error);
+  expect(result.messages[1].content.length).toBe(MAX_ASSISTANT_MESSAGE_LENGTH);
+});
+
+test("skips an empty earlier message instead of sending it to the model", () => {
+  const brokenAnswer = { role: "assistant", parts: [{ type: "step-start" }] };
+  const result = validateChatRequest({
+    messages: [msg("user", "hi"), brokenAnswer, msg("user", "   "), msg("user", "hello")],
+  });
+  expect(result).toEqual({
+    ok: true,
+    messages: [
+      { role: "user", content: "hi" },
+      { role: "user", content: "hello" },
+    ],
+  });
+});
+
+test("rejects a new message that has no text, even after a good one", () => {
+  const result = validateChatRequest({
+    messages: [msg("user", "hi"), { role: "user", parts: [{ type: "file" }] }],
+  });
+  expect(result.ok).toBe(false);
+});
+
+test("keeps text parts apart with a new line", () => {
+  const result = validateChatRequest({
+    messages: [
+      {
+        role: "user",
+        parts: [
+          { type: "text", text: "Hello" },
+          { type: "text", text: "world" },
+        ],
+      },
+    ],
+  });
+  if (!result.ok) throw new Error(result.error);
+  expect(result.messages[0].content).toBe("Hello\nworld");
 });

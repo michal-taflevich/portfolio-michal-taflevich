@@ -66,5 +66,7 @@ The chat's server code is in `app/api/chat/route.ts`; its facts, rules and limit
 
 - The chat answers only when the environment variable `CHAT_ENABLED` is `true`.
   Otherwise `/api/chat` returns `503` and never calls the model.
+  **Keep it off until per-visitor rate limiting is added:** without it, one visitor can send
+  unlimited requests and use up the whole budget.
 - All limits (model, answer length, message length, number of messages, timeout) are in
   `lib/chat/config.ts`.

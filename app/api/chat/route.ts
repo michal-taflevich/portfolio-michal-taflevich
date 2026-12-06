@@ -1,5 +1,11 @@
 import { createUIMessageStreamResponse, streamText, toUIMessageStream } from "ai";
-import { CHAT_MODEL, isChatEnabled, MAX_OUTPUT_TOKENS, TIMEOUT_MS } from "@/lib/chat/config";
+import {
+  CHAT_MODEL,
+  isChatEnabled,
+  MAX_OUTPUT_TOKENS,
+  MAX_REQUEST_LENGTH,
+  TIMEOUT_MS,
+} from "@/lib/chat/config";
 import { systemPrompt } from "@/lib/chat/system-prompt";
 import { validateChatRequest } from "@/lib/chat/validate";
 
@@ -13,7 +19,12 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    // Refuse a huge body before parsing it, so it can't waste memory or reach the model.
+    const text = await request.text();
+    if (text.length > MAX_REQUEST_LENGTH) {
+      return Response.json({ error: "Invalid request" }, { status: 400 });
+    }
+    body = JSON.parse(text);
   } catch {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }

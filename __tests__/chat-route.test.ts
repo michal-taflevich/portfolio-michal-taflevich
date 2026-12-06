@@ -10,7 +10,7 @@ vi.mock("ai", () => ({
 }));
 
 import { POST } from "../app/api/chat/route";
-import { CHAT_MODEL, MAX_OUTPUT_TOKENS } from "../lib/chat/config";
+import { CHAT_MODEL, MAX_OUTPUT_TOKENS, MAX_REQUEST_LENGTH } from "../lib/chat/config";
 import { systemPrompt } from "../lib/chat/system-prompt";
 
 const ask = (body: unknown) =>
@@ -43,6 +43,16 @@ test("returns 503 and never calls the model when the chat is off", async () => {
 
 test("returns 400 for a body that is not JSON", async () => {
   const response = await ask("not json");
+  expect(response.status).toBe(400);
+  expect(streamText).not.toHaveBeenCalled();
+});
+
+test("returns 400 for a body that is too large, before reading it as JSON", async () => {
+  const huge = {
+    role: "assistant",
+    parts: [{ type: "text", text: "a".repeat(MAX_REQUEST_LENGTH) }],
+  };
+  const response = await ask({ messages: [huge, ...question.messages] });
   expect(response.status).toBe(400);
   expect(streamText).not.toHaveBeenCalled();
 });
