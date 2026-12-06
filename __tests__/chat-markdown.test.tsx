@@ -53,6 +53,12 @@ test("links missing https:// become plain text, so clicking can't leave the site
   expect(container.textContent).toBe("my LinkedIn");
 });
 
+test("http:// links are not secure, so they become plain text", () => {
+  const { container } = render(<ChatMarkdown text={"[old site](http://example.com)"} />);
+  expect(container.querySelector("a")).toBeNull();
+  expect(container.textContent).toBe("old site");
+});
+
 test("never loads images, but shows their description", () => {
   const { container } = render(
     <ChatMarkdown text={"Look ![a photo](https://tracker.example/pixel.png) here"} />,
