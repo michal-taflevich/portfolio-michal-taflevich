@@ -66,9 +66,10 @@ The chat's server code is in `app/api/chat/route.ts`; its facts, rules and limit
 
 - The chat answers only when the environment variable `CHAT_ENABLED` is `true`.
   Otherwise `/api/chat` returns `503` and never calls the model.
-- Requests are limited per visitor (10 a minute) and for the whole site (300 a day). The counts
-  live in Upstash Redis, connected to the Vercel project (`KV_REST_API_URL`,
-  `KV_REST_API_TOKEN`). If the database is missing or doesn't answer, the chat refuses requests
-  instead of letting them through.
+- Requests are limited per visitor (10 a minute and 30 a day) and for the whole site (300 a
+  day). A visitor is known by their IP address (for IPv6, by its first 4 groups). Only messages
+  that pass validation count toward the daily limits. The counts live in Upstash Redis,
+  connected to the Vercel project (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). If the database is
+  missing or doesn't answer, the chat refuses requests (`500`) instead of letting them through.
 - All limits (model, answer length, message length, number of messages, timeout, rate limits)
   are in `lib/chat/config.ts`.

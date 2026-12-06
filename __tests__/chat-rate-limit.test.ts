@@ -33,6 +33,7 @@ beforeEach(() => {
   vi.stubEnv("KV_REST_API_TOKEN", "test-token");
   vi.spyOn(console, "error").mockImplementation(() => {});
   limitResults["chat:visitor"] = pass;
+  limitResults["chat:visitor-daily"] = pass;
   limitResults["chat:daily"] = pass;
 });
 
@@ -41,39 +42,59 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("lets a request through when both limits pass", async () => {
-  const { checkRateLimit } = await load();
-  expect(await checkRateLimit("1.2.3.4")).toEqual({ ok: true });
+test("lets a request through when every limit passes", async () => {
+  const { checkMinuteLimit, checkDailyLimits } = await load();
+  expect(await checkMinuteLimit("1.2.3.4")).toEqual({ ok: true });
+  expect(await checkDailyLimits("1.2.3.4")).toEqual({ ok: true });
 });
 
-test("blocks a visitor who sent too many messages", async () => {
+test("blocks a visitor who sent too many messages this minute", async () => {
   limitResults["chat:visitor"] = block;
-  const { checkRateLimit } = await load();
-  expect(await checkRateLimit("1.2.3.4")).toEqual({ ok: false, reason: "visitor" });
+  const { checkMinuteLimit } = await load();
+  expect(await checkMinuteLimit("1.2.3.4")).toEqual({ ok: false, reason: "visitor" });
 });
 
-test("blocks everyone when the daily limit is used up", async () => {
+test("blocks a visitor who used up their messages for today, without using the site's", async () => {
+  limitResults["chat:visitor-daily"] = block;
+  const siteDaily = vi.fn(pass);
+  limitResults["chat:daily"] = siteDaily;
+  const { checkDailyLimits } = await load();
+  expect(await checkDailyLimits("1.2.3.4")).toEqual({ ok: false, reason: "visitor-daily" });
+  expect(siteDaily).not.toHaveBeenCalled();
+});
+
+test("blocks everyone when the site's daily limit is used up", async () => {
   limitResults["chat:daily"] = block;
-  const { checkRateLimit } = await load();
-  expect(await checkRateLimit("1.2.3.4")).toEqual({ ok: false, reason: "daily" });
+  const { checkDailyLimits } = await load();
+  expect(await checkDailyLimits("1.2.3.4")).toEqual({ ok: false, reason: "daily" });
 });
 
 test("refuses when the database is not connected", async () => {
   vi.stubEnv("KV_REST_API_URL", "");
-  const { checkRateLimit } = await load();
-  expect(await checkRateLimit("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
+  const { checkMinuteLimit, checkDailyLimits } = await load();
+  expect(await checkMinuteLimit("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
+  expect(await checkDailyLimits("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
 });
 
-test("refuses instead of letting the request through when the database is slow", async () => {
-  limitResults["chat:visitor"] = timeout;
-  const { checkRateLimit } = await load();
-  expect(await checkRateLimit("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
-});
+test.each(["chat:visitor", "chat:visitor-daily", "chat:daily"])(
+  "refuses instead of letting the request through when %s is slow",
+  async (prefix) => {
+    limitResults[prefix] = timeout;
+    const { checkMinuteLimit, checkDailyLimits } = await load();
+    const result =
+      prefix === "chat:visitor"
+        ? await checkMinuteLimit("1.2.3.4")
+        : await checkDailyLimits("1.2.3.4");
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
+  },
+);
 
 test("refuses when the database fails", async () => {
   limitResults["chat:visitor"] = () => Promise.reject(new Error("network down"));
-  const { checkRateLimit } = await load();
-  expect(await checkRateLimit("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
+  limitResults["chat:daily"] = () => Promise.reject(new Error("network down"));
+  const { checkMinuteLimit, checkDailyLimits } = await load();
+  expect(await checkMinuteLimit("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
+  expect(await checkDailyLimits("1.2.3.4")).toEqual({ ok: false, reason: "unavailable" });
 });
 
 test("identifies the visitor by the IP address Vercel sets", async () => {
@@ -83,5 +104,19 @@ test("identifies the visitor by the IP address Vercel sets", async () => {
 
   expect(withHeaders({ "x-real-ip": "1.2.3.4" })).toBe("1.2.3.4");
   expect(withHeaders({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" })).toBe("5.6.7.8");
+  expect(withHeaders({ "x-real-ip": "2001:db8:1:2::abcd" })).toBe("2001:db8:1:2::/64");
   expect(withHeaders({})).toBe("unknown");
+});
+
+test("counts every IPv6 address of one /64 block as the same visitor", async () => {
+  const { toVisitorKey } = await load();
+  const key = "2001:db8:a:b::/64";
+  expect(toVisitorKey("2001:db8:a:b::1")).toBe(key);
+  expect(toVisitorKey("2001:0DB8:000a:000b:ffff:1:2:3")).toBe(key);
+  expect(toVisitorKey("2001:db8:a:b:1234:5678:9abc:def0%eth0")).toBe(key);
+  expect(toVisitorKey("2001:db8:a:c::1")).not.toBe(key);
+  expect(toVisitorKey("::1")).toBe("0:0:0:0::/64");
+  expect(toVisitorKey("::ffff:1.2.3.4")).toBe("1.2.3.4");
+  expect(toVisitorKey("1.2.3.4")).toBe("1.2.3.4");
+  expect(toVisitorKey("not:an:ip::x")).toBe("not:an:ip::x");
 });

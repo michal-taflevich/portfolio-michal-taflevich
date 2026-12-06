@@ -10,10 +10,14 @@ vi.mock("ai", () => ({
 }));
 
 // Fake the rate limit, so tests never need a real Redis database.
-const { checkRateLimit } = vi.hoisted(() => ({ checkRateLimit: vi.fn() }));
+const { checkMinuteLimit, checkDailyLimits } = vi.hoisted(() => ({
+  checkMinuteLimit: vi.fn(),
+  checkDailyLimits: vi.fn(),
+}));
 vi.mock("../lib/chat/rate-limit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/chat/rate-limit")>()),
-  checkRateLimit,
+  checkMinuteLimit,
+  checkDailyLimits,
 }));
 
 import { POST } from "../app/api/chat/route";
@@ -33,7 +37,8 @@ const question = { messages: [{ role: "user", parts: [{ type: "text", text: "Hi"
 beforeEach(() => {
   vi.stubEnv("CHAT_ENABLED", "true");
   streamText.mockReturnValue({ stream: new ReadableStream() });
-  checkRateLimit.mockResolvedValue({ ok: true });
+  checkMinuteLimit.mockResolvedValue({ ok: true });
+  checkDailyLimits.mockResolvedValue({ ok: true });
 });
 
 afterEach(() => {
@@ -95,21 +100,50 @@ test("returns a short 500 error without details when the model call fails", asyn
 });
 
 test("returns 429 and never calls the model when a visitor sends too many messages", async () => {
-  checkRateLimit.mockResolvedValue({ ok: false, reason: "visitor" });
+  checkMinuteLimit.mockResolvedValue({ ok: false, reason: "visitor" });
   const response = await ask(question);
   expect(response.status).toBe(429);
   expect(await response.json()).toEqual({
     error: "You're sending messages too fast - try again in a minute",
   });
+  expect(checkDailyLimits).not.toHaveBeenCalled();
   expect(streamText).not.toHaveBeenCalled();
 });
 
-test.each(["daily", "unavailable"])(
-  "returns 503 and never calls the model when the limit is %s",
-  async (reason) => {
-    checkRateLimit.mockResolvedValue({ ok: false, reason });
-    const response = await ask(question);
-    expect(response.status).toBe(503);
-    expect(streamText).not.toHaveBeenCalled();
-  },
-);
+test.each([
+  ["visitor-daily", 429, "You've reached today's message limit - try again tomorrow"],
+  ["daily", 503, "The chat is not available right now"],
+  ["unavailable", 500, "Something went wrong, please try again"],
+])("returns the right error when the daily limit answers %s", async (reason, status, error) => {
+  checkDailyLimits.mockResolvedValue({ ok: false, reason });
+  const response = await ask(question);
+  expect(response.status).toBe(status);
+  expect(await response.json()).toEqual({ error });
+  expect(streamText).not.toHaveBeenCalled();
+});
+
+test("returns 500 when the per-minute limit can't be checked", async () => {
+  checkMinuteLimit.mockResolvedValue({ ok: false, reason: "unavailable" });
+  const response = await ask(question);
+  expect(response.status).toBe(500);
+  expect(streamText).not.toHaveBeenCalled();
+});
+
+test("a bad request uses a per-minute slot but never a daily one", async () => {
+  const response = await ask({ messages: [] });
+  expect(response.status).toBe(400);
+  expect(checkMinuteLimit).toHaveBeenCalled();
+  expect(checkDailyLimits).not.toHaveBeenCalled();
+});
+
+test("checks both limits for the same visitor", async () => {
+  await POST(
+    new Request("http://localhost/api/chat", {
+      method: "POST",
+      headers: { "x-real-ip": "9.9.9.9" },
+      body: JSON.stringify(question),
+    }),
+  );
+  expect(checkMinuteLimit).toHaveBeenCalledWith("9.9.9.9");
+  expect(checkDailyLimits).toHaveBeenCalledWith("9.9.9.9");
+});
