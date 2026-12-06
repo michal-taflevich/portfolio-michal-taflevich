@@ -22,6 +22,7 @@ description: Error-handling rules for this portfolio site, especially the AI cha
 - Show a "Try again" button.
 - If an answer stops in the middle (stream error marker or lost connection), keep the part that arrived and say it was cut off.
 - Disable the send button while the AI is answering.
+- If the chat can be closed (for example a floating button), an answer or error that arrives while it is closed must still be noticeable: a mark on the button and an announcement for screen readers.
 
 ## 3. Special cases
 
