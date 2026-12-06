@@ -12,27 +12,31 @@ import {
 } from "react-icons/fa6";
 import { LuCode, LuCodeXml } from "react-icons/lu";
 import { SiCplusplus } from "react-icons/si";
+import { type SkillName, skillNames } from "@/lib/skills";
 
 type Skill = {
-  name: string;
+  name: SkillName;
   Icon: IconType;
 };
 
-// To add a skill, add one line here.
-export const skills: Skill[] = [
-  { name: "HTML", Icon: FaHtml5 },
-  { name: "JavaScript", Icon: FaSquareJs },
-  { name: "React", Icon: FaReact },
-  { name: "Node.js", Icon: FaNodeJs },
-  { name: "Python", Icon: FaPython },
-  { name: "C", Icon: LuCode },
-  { name: "C++", Icon: SiCplusplus },
-  { name: "SQL", Icon: FaDatabase },
-  { name: "Linux", Icon: FaLinux },
-  { name: "GitHub", Icon: FaGithub },
-  { name: "VS Code", Icon: LuCodeXml },
-  { name: "Networking", Icon: FaSitemap },
-];
+// The icon for each skill. The skill names live in lib/skills.ts;
+// TypeScript reports an error here if a name there has no icon.
+const icons: Record<SkillName, IconType> = {
+  HTML: FaHtml5,
+  JavaScript: FaSquareJs,
+  React: FaReact,
+  "Node.js": FaNodeJs,
+  Python: FaPython,
+  C: LuCode,
+  "C++": SiCplusplus,
+  SQL: FaDatabase,
+  Linux: FaLinux,
+  GitHub: FaGithub,
+  "VS Code": LuCodeXml,
+  Networking: FaSitemap,
+};
+
+export const skills: Skill[] = skillNames.map((name) => ({ name, Icon: icons[name] }));
 
 export default function Skills() {
   return (
