@@ -2,9 +2,22 @@
 
 import { useChat } from "@ai-sdk/react";
 import { APICallError, type UIMessage } from "ai";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { LuMessageCircle, LuX } from "react-icons/lu";
 import { MAX_MESSAGE_LENGTH, TIMEOUT_MS } from "@/lib/chat/config";
+
+// An answer as plain text: shown while the markdown library loads, or if it fails to load.
+function PlainText({ text }: { text: string }) {
+  return <span className="whitespace-pre-wrap">{text}</span>;
+}
+
+// The markdown library is only downloaded when the first answer is shown,
+// so visitors who never use the chat don't load it.
+// If the download fails (bad connection, or a new version of the site), answers stay plain text
+// instead of the page crashing.
+const ChatMarkdown = lazy(() =>
+  import("@/components/ChatMarkdown").catch(() => ({ default: PlainText })),
+);
 
 // Questions a visitor can click instead of typing.
 const suggestions = [
@@ -88,13 +101,18 @@ export default function Chat() {
     }
   }, [open]);
 
-  // As messages and errors arrive, follow them, unless the visitor scrolled up to read.
-  useEffect(() => {
+  // Scroll to the newest message, unless the visitor scrolled up to read.
+  const followNewest = useCallback(() => {
     const list = listRef.current;
     if (open && list && atBottomRef.current) {
       list.scrollTop = list.scrollHeight;
     }
-  }, [open, messages, failed]);
+  }, [open]);
+
+  // Follow messages and errors as they arrive.
+  useEffect(() => {
+    followNewest();
+  }, [followNewest, messages, failed]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -204,14 +222,23 @@ export default function Chat() {
               <div
                 key={message.id}
                 dir="auto"
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm leading-6 ${
+                className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm leading-6 wrap-break-word ${
                   fromVisitor
-                    ? "self-end bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                    ? "self-end whitespace-pre-wrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                     : "self-start bg-zinc-100 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                 }`}
               >
                 <span className="sr-only">{fromVisitor ? "You: " : "Assistant: "}</span>
-                {text}
+                {/* The visitor's own words stay plain text; only the model's answers are markdown. */}
+                {fromVisitor ? (
+                  text
+                ) : (
+                  // Until the markdown library arrives, show the answer as plain text.
+                  // Once it arrives the answer can get taller, so follow it to the bottom again.
+                  <Suspense fallback={<PlainText text={text} />}>
+                    <ChatMarkdown text={text} onShown={followNewest} />
+                  </Suspense>
+                )}
               </div>
             );
           })}
