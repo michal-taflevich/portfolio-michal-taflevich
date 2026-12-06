@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
 import ChatMarkdown from "../components/ChatMarkdown";
@@ -41,18 +41,25 @@ test("never runs HTML the model writes", () => {
   expect(container.querySelector("[onerror]")).toBeNull();
 });
 
-test("removes dangerous links like javascript:", () => {
+test("dangerous links like javascript: become plain text", () => {
   const { container } = render(<ChatMarkdown text={"[click me](javascript:alert(1))"} />);
-  const href = container.querySelector("a")?.getAttribute("href") ?? "";
-  expect(href).not.toContain("javascript:");
+  expect(container.querySelector("a")).toBeNull();
+  expect(container.textContent).toBe("click me");
 });
 
-test("never shows images, so an answer can't load a picture from another site", () => {
+test("links missing https:// become plain text, so clicking can't leave the site", () => {
+  const { container } = render(<ChatMarkdown text={"[my LinkedIn](linkedin.com/in/michal)"} />);
+  expect(container.querySelector("a")).toBeNull();
+  expect(container.textContent).toBe("my LinkedIn");
+});
+
+test("never loads images, but shows their description", () => {
   const { container } = render(
     <ChatMarkdown text={"Look ![a photo](https://tracker.example/pixel.png) here"} />,
   );
   expect(container.querySelector("img")).toBeNull();
   expect(container.innerHTML).not.toContain("tracker.example");
+  expect(container.textContent).toBe("Look a photo here");
 });
 
 test("keeps single line breaks, so lines don't run together", () => {
@@ -85,4 +92,10 @@ test("wide tables and code scroll inside the bubble", () => {
   );
   expect(container.querySelector("table")?.parentElement?.className).toContain("overflow-x-auto");
   expect(container.querySelector("pre")?.className).toContain("overflow-x-auto");
+});
+
+test("tells the chat once the markdown is on screen, so it can scroll to it", () => {
+  const onShown = vi.fn();
+  render(<ChatMarkdown text={"Hello"} onShown={onShown} />);
+  expect(onShown).toHaveBeenCalledTimes(1);
 });

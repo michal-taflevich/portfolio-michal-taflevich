@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -38,10 +38,17 @@ const components: Components = {
       </table>
     </div>
   ),
+  // Images are never loaded (that would contact another site); only their description is shown.
+  img: ({ alt }) => (alt ? <span>{alt}</span> : null),
   // Web links open in a new tab that can't reach back into this page.
   // Email links and links within this page open normally.
+  // Anything else (an empty link, or one missing "https://") would leave the site and lose the
+  // conversation, so it is shown as plain text.
   a: ({ href, children }) => {
     const external = /^https?:\/\//i.test(href ?? "");
+    if (!external && !/^(mailto:|#)/i.test(href ?? "")) {
+      return <span>{children}</span>;
+    }
     return (
       <a
         href={href}
@@ -57,15 +64,14 @@ const components: Components = {
 
 // Shows an answer from the model as markdown (bold, lists, links).
 // Safe by default: HTML the model writes is not run, and links like `javascript:` are removed.
-// Images are not shown at all, so an answer can't make the browser load a picture from another site.
-export default function ChatMarkdown({ text }: { text: string }) {
+// `onShown` runs once the markdown is on screen, so the chat can scroll to it.
+export default function ChatMarkdown({ text, onShown }: { text: string; onShown?: () => void }) {
+  useEffect(() => {
+    onShown?.();
+  }, [onShown]);
+
   return (
-    <Markdown
-      remarkPlugins={[remarkGfm, remarkBreaks]}
-      components={components}
-      disallowedElements={["img"]}
-      unwrapDisallowed
-    >
+    <Markdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components}>
       {text}
     </Markdown>
   );

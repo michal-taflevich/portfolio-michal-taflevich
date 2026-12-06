@@ -6,9 +6,18 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { LuMessageCircle, LuX } from "react-icons/lu";
 import { MAX_MESSAGE_LENGTH, TIMEOUT_MS } from "@/lib/chat/config";
 
+// An answer as plain text: shown while the markdown library loads, or if it fails to load.
+function PlainText({ text }: { text: string }) {
+  return <span className="whitespace-pre-wrap">{text}</span>;
+}
+
 // The markdown library is only downloaded when the first answer is shown,
 // so visitors who never use the chat don't load it.
-const ChatMarkdown = lazy(() => import("@/components/ChatMarkdown"));
+// If the download fails (bad connection, or a new version of the site), answers stay plain text
+// instead of the page crashing.
+const ChatMarkdown = lazy(() =>
+  import("@/components/ChatMarkdown").catch(() => ({ default: PlainText })),
+);
 
 // Questions a visitor can click instead of typing.
 const suggestions = [
@@ -92,13 +101,18 @@ export default function Chat() {
     }
   }, [open]);
 
-  // As messages and errors arrive, follow them, unless the visitor scrolled up to read.
-  useEffect(() => {
+  // Scroll to the newest message, unless the visitor scrolled up to read.
+  const followNewest = useCallback(() => {
     const list = listRef.current;
     if (open && list && atBottomRef.current) {
       list.scrollTop = list.scrollHeight;
     }
-  }, [open, messages, failed]);
+  }, [open]);
+
+  // Follow messages and errors as they arrive.
+  useEffect(() => {
+    followNewest();
+  }, [followNewest, messages, failed]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -220,8 +234,9 @@ export default function Chat() {
                   text
                 ) : (
                   // Until the markdown library arrives, show the answer as plain text.
-                  <Suspense fallback={<span className="whitespace-pre-wrap">{text}</span>}>
-                    <ChatMarkdown text={text} />
+                  // Once it arrives the answer can get taller, so follow it to the bottom again.
+                  <Suspense fallback={<PlainText text={text} />}>
+                    <ChatMarkdown text={text} onShown={followNewest} />
                   </Suspense>
                 )}
               </div>
