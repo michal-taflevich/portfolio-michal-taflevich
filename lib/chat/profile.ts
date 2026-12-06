@@ -3,7 +3,8 @@ import { skills } from "@/components/Skills";
 // Everything the chat knows about Michal lives here.
 // IMPORTANT: anything in this file can be shown to any visitor.
 // Put only information you are happy to publish on the site:
-// no phone number, email, home address, ID number or grades.
+// no phone number, home address, ID number or grades.
+// The email is here on purpose: Michal chose to share it for contact.
 
 // Skills from the resume that are not (yet) icons in the Skills section.
 const moreSkills = ["Java", "CSS", "Tailwind CSS", "Vite", "Express", "Postman"];
@@ -58,4 +59,5 @@ export const profile = {
   ],
   github: "https://github.com/michaltap2003-sketch",
   linkedin: "https://www.linkedin.com/in/michal-taflevich-a15a5244a/",
+  email: "michaltap2003@gmail.com",
 };
