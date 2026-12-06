@@ -50,3 +50,23 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | `npm run test:watch`   | Vitest                         | Runs the tests again whenever a file changes                |
 
 Run the full check with `npm run validate`. CI runs the same command on every push and pull request.
+
+## AI chat
+
+The chat's server code is in `app/api/chat/route.ts`; its facts, rules and limits are in `lib/chat/`.
+
+- The model is reached through the Vercel AI Gateway, so there is no API key in the code.
+  On Vercel this works automatically. To run it locally, link the project and pull a
+  short-lived token into `.env.local` (never committed):
+
+  ```bash
+  npx vercel link
+  npx vercel env pull
+  ```
+
+- The chat answers only when the environment variable `CHAT_ENABLED` is `true`.
+  Otherwise `/api/chat` returns `503` and never calls the model.
+  **Keep it off until per-visitor rate limiting is added:** without it, one visitor can send
+  unlimited requests and use up the whole budget.
+- All limits (model, answer length, message length, number of messages, timeout) are in
+  `lib/chat/config.ts`.
