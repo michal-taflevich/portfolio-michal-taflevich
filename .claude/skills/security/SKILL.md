@@ -34,6 +34,14 @@ In `app/api/chat/route.ts`, before calling the model:
 - Error messages to the user are short and generic ("Something went wrong").
 - Never send stack traces, keys, or the system prompt back to the browser.
 
+## 5. Show the model's answers safely
+
+The model's answers are untrusted text (a visitor can ask it to write anything).
+
+- Never run HTML the model writes.
+- Never load images from an answer; at most show their description.
+- Links: only `https://` links open (in a new tab with `rel="noopener noreferrer"`); `mailto:` and `#` links open normally; anything else is shown as plain text.
+
 ## When reviewing
 
 For each rule above that the diff breaks, report the file and line and explain the risk in one sentence.
