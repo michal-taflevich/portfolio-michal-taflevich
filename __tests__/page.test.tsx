@@ -19,7 +19,7 @@ test("renders the title", () => {
 test("renders the About Me section", () => {
   render(<Home />);
   expect(screen.getByRole("heading", { level: 2, name: "About Me" })).toBeDefined();
-  expect(screen.getByText(/third-year Computer Science student/)).toBeDefined();
+  expect(screen.getByText(/Computer Science student at HIT/)).toBeDefined();
 });
 
 test("has the section ids the navbar links point to", () => {
