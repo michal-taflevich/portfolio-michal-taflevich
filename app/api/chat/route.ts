@@ -7,6 +7,7 @@ import {
   TIMEOUT_MS,
 } from "@/lib/chat/config";
 import { systemPrompt } from "@/lib/chat/system-prompt";
+import { checkRateLimit, getVisitorId } from "@/lib/chat/rate-limit";
 import { validateChatRequest } from "@/lib/chat/validate";
 
 // This code runs only on the server. The visitor's browser never sees the model's
@@ -14,6 +15,18 @@ import { validateChatRequest } from "@/lib/chat/validate";
 export async function POST(request: Request) {
   // Off switch: no call to the model (and no cost) unless the chat is enabled.
   if (!isChatEnabled()) {
+    return Response.json({ error: "The chat is not available right now" }, { status: 503 });
+  }
+
+  // Checked before reading the message, so a flood of requests is stopped as early as possible.
+  const limit = await checkRateLimit(getVisitorId(request));
+  if (!limit.ok) {
+    if (limit.reason === "visitor") {
+      return Response.json(
+        { error: "You're sending messages too fast - try again in a minute" },
+        { status: 429 },
+      );
+    }
     return Response.json({ error: "The chat is not available right now" }, { status: 503 });
   }
 

@@ -9,6 +9,13 @@ vi.mock("ai", () => ({
   createUIMessageStreamResponse: vi.fn(() => new Response("streamed answer")),
 }));
 
+// Fake the rate limit, so tests never need a real Redis database.
+const { checkRateLimit } = vi.hoisted(() => ({ checkRateLimit: vi.fn() }));
+vi.mock("../lib/chat/rate-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/chat/rate-limit")>()),
+  checkRateLimit,
+}));
+
 import { POST } from "../app/api/chat/route";
 import { CHAT_MODEL, MAX_OUTPUT_TOKENS, MAX_REQUEST_LENGTH } from "../lib/chat/config";
 import { systemPrompt } from "../lib/chat/system-prompt";
@@ -26,6 +33,7 @@ const question = { messages: [{ role: "user", parts: [{ type: "text", text: "Hi"
 beforeEach(() => {
   vi.stubEnv("CHAT_ENABLED", "true");
   streamText.mockReturnValue({ stream: new ReadableStream() });
+  checkRateLimit.mockResolvedValue({ ok: true });
 });
 
 afterEach(() => {
@@ -85,3 +93,23 @@ test("returns a short 500 error without details when the model call fails", asyn
   expect(response.status).toBe(500);
   expect(await response.text()).not.toContain("secret internal details");
 });
+
+test("returns 429 and never calls the model when a visitor sends too many messages", async () => {
+  checkRateLimit.mockResolvedValue({ ok: false, reason: "visitor" });
+  const response = await ask(question);
+  expect(response.status).toBe(429);
+  expect(await response.json()).toEqual({
+    error: "You're sending messages too fast - try again in a minute",
+  });
+  expect(streamText).not.toHaveBeenCalled();
+});
+
+test.each(["daily", "unavailable"])(
+  "returns 503 and never calls the model when the limit is %s",
+  async (reason) => {
+    checkRateLimit.mockResolvedValue({ ok: false, reason });
+    const response = await ask(question);
+    expect(response.status).toBe(503);
+    expect(streamText).not.toHaveBeenCalled();
+  },
+);

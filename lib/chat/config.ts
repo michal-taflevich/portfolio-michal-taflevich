@@ -23,10 +23,17 @@ export const MAX_REQUEST_LENGTH = 100_000;
 // Stop waiting for the model after this long (in milliseconds).
 export const TIMEOUT_MS = 30_000;
 
+// How many messages one visitor may send per minute.
+export const MESSAGES_PER_VISITOR_PER_MINUTE = 10;
+
+// How many messages all visitors together may send per day. A second budget guard on top of
+// the AI Gateway's free credit, in case many visitors (or one with many addresses) use the chat.
+export const MESSAGES_PER_DAY = 300;
+
 // The chat only answers when this environment variable is "true".
-// Do NOT set it to "true" until per-visitor rate limiting is added: without it, one visitor
-// can send unlimited requests and use up the whole budget. It can also switch the chat off
-// at any time.
+// Requests are limited per visitor and per day (lib/chat/rate-limit.ts), so it is safe to turn
+// on once the Upstash Redis database is connected. Set it to anything else to switch the chat
+// off at any time.
 export function isChatEnabled() {
   return process.env.CHAT_ENABLED === "true";
 }
