@@ -3,7 +3,10 @@ import { skills } from "@/components/Skills";
 // Everything the chat knows about Michal lives here.
 // IMPORTANT: anything in this file can be shown to any visitor.
 // Put only information you are happy to publish on the site:
-// no phone number, home address, ID number or grades.
+// no phone number, email, home address, ID number or grades.
+
+// Skills from the resume that are not (yet) icons in the Skills section.
+const moreSkills = ["Java", "CSS", "Tailwind CSS", "Vite", "Express", "Postman"];
 
 export const profile = {
   name: "Michal Taflevich",
@@ -16,17 +19,42 @@ export const profile = {
     "also curious about what happens behind the scenes, from cloud infrastructure to keeping " +
     "systems running reliably. Right now I am working on my first personal projects, and this " +
     "website is one of them.",
-  education: "Third-year B.Sc. student in Computer Science at HIT (Holon Institute of Technology)",
-  // Taken from the Skills section, so the site and the chat always agree.
-  skills: skills.map((skill) => skill.name),
+  location: "Tel Aviv, Israel",
+  education: [
+    "B.Sc. in Computer Science, HIT (Holon Institute of Technology), 2024-2027 (third year)",
+    "Full matriculation with honors, Ironi Tet High School, 2021",
+  ],
+  // The Skills section of the site, plus the extra skills above.
+  skills: [...skills.map((skill) => skill.name), ...moreSkills],
+  languages: ["Hebrew (native)", "English (good)"],
+  strengths: ["Thorough", "Fast learner", "Calm under pressure", "Team leadership"],
   interests: "Full-stack development: both frontend and backend",
-  lookingFor: "A student position",
+  lookingFor: "A student developer position in Backend or Full Stack",
   projects: [
-    "This portfolio website (Next.js, React, TypeScript, Tailwind CSS)",
-    "Cost Manager: a website for managing expenses (in development)",
-    "Smart Parking: a smart parking system (in development)",
-    "Machine Learning: a machine learning project",
-    "Client Server: a client-server project",
+    "Smart Parking (in development): a full-stack system that shows available and occupied " +
+      "parking spots in real time from sensor data, built at Paltak with mentors. Michal " +
+      "develops the frontend (React, Vite, Tailwind CSS) in sprints, with Git.",
+    "Cost Manager (in development): an expense app built from scratch by a team of three. " +
+      "An API-based app with user login and a monthly budget per category that tracks " +
+      "spending against it.",
+    "Emotion Classification in Text: a machine learning model in Python that classifies " +
+      "short texts into six emotions (team of three), including text processing, model " +
+      "tuning and evaluation.",
+    "Multi-Client Chat App: a TCP chat in Python (team of two) with a multi-threaded server " +
+      "and a Tkinter GUI client, plus a Wireshark analysis from the TCP handshake to the " +
+      "network layer.",
+    "This portfolio website: built with Next.js, React, TypeScript and Tailwind CSS.",
+  ],
+  experience: [
+    "Security Control Center Operator and Shift Supervisor, First International Bank of " +
+      "Israel, 2023-2025: monitored sensors and cameras, managed emergencies and dispatched " +
+      "emergency services; led the shift team and trained and certified new employees; " +
+      "selected as the department's Outstanding Employee.",
+    "Observer, Combat Intelligence Collection Corps (IDF military service), 2021-2023: " +
+      "continuous sector monitoring with close attention to detail, round-the-clock shifts; " +
+      "discharged as Sergeant.",
+    "Snack Bar Shift Supervisor, Rav-Hen Cinema, 2021: managed shifts and customer service " +
+      "in a busy environment.",
   ],
   github: "https://github.com/michaltap2003-sketch",
   linkedin: "https://www.linkedin.com/in/michal-taflevich-a15a5244a/",
