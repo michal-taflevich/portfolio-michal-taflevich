@@ -18,15 +18,16 @@ description: Security rules for this portfolio site, especially the AI chat (app
 In `app/api/chat/route.ts`, before calling the model:
 
 - Check the request body has the expected shape (an array of messages).
-- Reject a message that is too long.
-- Send only the last few messages, not the whole conversation.
+- Reject a message longer than 500 characters.
+- Send only the last 10 messages, not the whole conversation.
 - Return a clear error (400) for bad input instead of crashing.
 
 ## 3. Protect the budget
 
 - Use one cheap model, defined in one constant.
-- Always set a maximum length for the answer.
-- Limit how many requests one visitor can send.
+- Always set a maximum length for the answer: `max_tokens` of 500 at most.
+- Limit how many requests one visitor can send: at most 10 per minute.
+- Keep the request count in shared storage (for example Upstash Redis), not in the server's memory. On Vercel each server instance has its own memory and loses it often, so an in-memory counter barely limits anything.
 
 ## 4. Don't leak internals
 
