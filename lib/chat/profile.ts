@@ -1,4 +1,4 @@
-import { skills } from "@/components/Skills";
+import { skillNames } from "@/lib/skills";
 
 // Everything the chat knows about Michal lives here.
 // IMPORTANT: anything in this file can be shown to any visitor.
@@ -13,7 +13,7 @@ export const profile = {
   name: "Michal Taflevich",
   title: "Computer Science Student",
   about:
-    "I am a third-year Computer Science student at HIT (Holon Institute of Technology) who " +
+    "I am a Computer Science student at HIT (Holon Institute of Technology) who " +
     "loves building for the web. I enjoy turning ideas into websites and apps that feel smooth, " +
     "intuitive and genuinely fun to use. My studies gave me a solid foundation in operating " +
     "systems, networking and databases, and I have worked with Python, SQL, C and C++. I am " +
@@ -22,11 +22,11 @@ export const profile = {
     "website is one of them.",
   location: "Tel Aviv, Israel",
   education: [
-    "B.Sc. in Computer Science, HIT (Holon Institute of Technology), 2024-2027 (third year)",
+    "B.Sc. in Computer Science, HIT (Holon Institute of Technology), 2024-2027",
     "Full matriculation with honors, Ironi Tet High School, 2021",
   ],
   // The Skills section of the site, plus the extra skills above.
-  skills: [...skills.map((skill) => skill.name), ...moreSkills],
+  skills: [...skillNames, ...moreSkills],
   languages: ["Hebrew (native)", "English (good)"],
   strengths: ["Thorough", "Fast learner", "Calm under pressure", "Team leadership"],
   interests: "Full-stack development: both frontend and backend",

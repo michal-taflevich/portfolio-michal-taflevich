@@ -3,20 +3,9 @@ import { profile } from "../lib/chat/profile";
 import { systemPrompt } from "../lib/chat/system-prompt";
 
 test("the prompt includes every fact from the profile", () => {
-  expect(systemPrompt).toContain(profile.name);
-  expect(systemPrompt).toContain(profile.github);
-  expect(systemPrompt).toContain(profile.linkedin);
-  expect(systemPrompt).toContain(profile.email);
-  expect(systemPrompt).toContain(profile.lookingFor);
-  expect(systemPrompt).toContain(profile.interests);
-  for (const item of [
-    ...profile.education,
-    ...profile.skills,
-    ...profile.languages,
-    ...profile.projects,
-    ...profile.experience,
-  ]) {
-    expect(systemPrompt).toContain(item);
+  // Every field, so a fact added to the profile but left out of the prompt fails here.
+  for (const value of Object.values(profile).flat()) {
+    expect(systemPrompt).toContain(value);
   }
 });
 
@@ -30,12 +19,33 @@ test("the prompt stays short, because it is sent (and paid for) with every messa
   expect(systemPrompt.length).toBeLessThan(8000);
 });
 
-test("the profile holds no phone number, extra emails or grades", () => {
+// An Israeli phone number in any common format: 050-1234567, 050-123-4567, 054 123 4567,
+// 03-1234567, +972 50 123 4567, +972-50-1234567.
+const phoneNumber = /(\+972|\b0)[\s-]?\d{1,2}([\s-]?\d){7}/;
+
+test("the phone-number check catches the common formats", () => {
+  for (const phone of [
+    "0501234567",
+    "050-1234567",
+    "050-123-4567",
+    "054 123 4567",
+    "03-1234567",
+    "+972 50 123 4567",
+    "+972-50-1234567",
+  ]) {
+    expect(phone).toMatch(phoneNumber);
+  }
+});
+
+test("the profile and the prompt hold no phone number, extra emails or grades", () => {
   // The only email allowed is the contact email Michal chose to share.
-  const text = JSON.stringify({ ...profile, email: undefined });
-  // Israeli phone numbers and other email addresses should never be in the profile.
-  expect(text).not.toMatch(/0\d{1,2}-?\d{7}/);
-  expect(text).not.toMatch(/@[a-z0-9-]+\.[a-z]/i);
-  // Grades stay private too.
-  expect(text).not.toMatch(/GPA/i);
+  for (const text of [
+    JSON.stringify({ ...profile, email: undefined }),
+    systemPrompt.replaceAll(profile.email, ""),
+  ]) {
+    expect(text).not.toMatch(phoneNumber);
+    expect(text).not.toMatch(/@[a-z0-9-]+\.[a-z]/i);
+    // Grades stay private too.
+    expect(text).not.toMatch(/GPA/i);
+  }
 });
