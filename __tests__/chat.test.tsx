@@ -41,7 +41,7 @@ beforeEach(() => {
 });
 
 // The chat starts closed behind a floating button: render it and click the button.
-const toggle = () => screen.getByRole("button", { name: "Chat with my AI assistant" });
+const toggle = () => screen.getByRole("button", { name: /^Chat with my AI assistant/ });
 const openChat = () => {
   render(<Chat />);
   fireEvent.click(toggle());
@@ -74,6 +74,51 @@ test("the Escape key closes the chat", () => {
   openChat();
   fireEvent.keyDown(screen.getByLabelText("Your question"), { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("the Escape key closes the chat even when the focus is outside it", () => {
+  openChat();
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("the closed button says what it is, not just an icon", () => {
+  render(<Chat />);
+  expect(toggle().textContent).toContain("Ask About Me");
+});
+
+test("shows the newest message when the chat opens", () => {
+  chatState({ messages: [message("1", "user", "Hi"), message("2", "assistant", "Hello")] });
+  render(<Chat />);
+  const list = document.querySelector("#chat [aria-live]") as HTMLElement;
+  let scrollTop = 0;
+  Object.defineProperty(list, "scrollHeight", { configurable: true, value: 500 });
+  Object.defineProperty(list, "scrollTop", {
+    configurable: true,
+    get: () => scrollTop,
+    set: (value: number) => (scrollTop = value),
+  });
+  fireEvent.click(toggle());
+  expect(scrollTop).toBe(500);
+});
+
+test("marks the button when an answer or error arrives while the chat is closed", () => {
+  chatState({ status: "streaming", messages: [message("1", "user", "Hi")] });
+  const { rerender } = render(<Chat />);
+  fireEvent.click(toggle());
+  fireEvent.click(screen.getByRole("button", { name: "Close chat" }));
+  expect(toggle().getAttribute("aria-label")).toBe("Chat with my AI assistant");
+
+  chatState({
+    status: "ready",
+    messages: [message("1", "user", "Hi"), message("2", "assistant", "Hello")],
+  });
+  rerender(<Chat />);
+  expect(toggle().getAttribute("aria-label")).toBe("Chat with my AI assistant (new message)");
+  expect(screen.getByText("New message in the chat")).toBeDefined();
+
+  fireEvent.click(toggle());
+  expect(toggle().getAttribute("aria-label")).toBe("Chat with my AI assistant");
 });
 
 test("the floating button closes the chat when it is open", () => {
