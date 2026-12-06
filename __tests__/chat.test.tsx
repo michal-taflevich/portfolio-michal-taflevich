@@ -215,6 +215,20 @@ test("shows the conversation", () => {
   expect(screen.getByText("Hello! Ask me about Michal.")).toBeDefined();
 });
 
+test("shows the assistant's answers as markdown, but the visitor's words as plain text", async () => {
+  chatState({
+    messages: [
+      message("1", "user", "Is **this** bold?"),
+      message("2", "assistant", "Yes, **this** is bold."),
+    ],
+  });
+  openChat();
+  expect(screen.getByText("Is **this** bold?")).toBeDefined();
+  // The markdown library loads lazily, so wait for it.
+  const bold = await screen.findByText("this", { selector: "strong" });
+  expect(bold.closest("div")?.textContent).toContain("Yes,");
+});
+
 test("disables sending while the assistant is answering", () => {
   chatState({ status: "streaming", messages: [message("1", "user", "Hi")] });
   openChat();

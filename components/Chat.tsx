@@ -2,9 +2,13 @@
 
 import { useChat } from "@ai-sdk/react";
 import { APICallError, type UIMessage } from "ai";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { LuMessageCircle, LuX } from "react-icons/lu";
 import { MAX_MESSAGE_LENGTH, TIMEOUT_MS } from "@/lib/chat/config";
+
+// The markdown library is only downloaded when the first answer is shown,
+// so visitors who never use the chat don't load it.
+const ChatMarkdown = lazy(() => import("@/components/ChatMarkdown"));
 
 // Questions a visitor can click instead of typing.
 const suggestions = [
@@ -204,14 +208,22 @@ export default function Chat() {
               <div
                 key={message.id}
                 dir="auto"
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm leading-6 ${
+                className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm leading-6 wrap-break-word ${
                   fromVisitor
-                    ? "self-end bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                    ? "self-end whitespace-pre-wrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                     : "self-start bg-zinc-100 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                 }`}
               >
                 <span className="sr-only">{fromVisitor ? "You: " : "Assistant: "}</span>
-                {text}
+                {/* The visitor's own words stay plain text; only the model's answers are markdown. */}
+                {fromVisitor ? (
+                  text
+                ) : (
+                  // Until the markdown library arrives, show the answer as plain text.
+                  <Suspense fallback={<span className="whitespace-pre-wrap">{text}</span>}>
+                    <ChatMarkdown text={text} />
+                  </Suspense>
+                )}
               </div>
             );
           })}
