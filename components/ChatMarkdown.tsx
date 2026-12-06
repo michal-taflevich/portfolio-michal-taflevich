@@ -40,12 +40,12 @@ const components: Components = {
   ),
   // Images are never loaded (that would contact another site); only their description is shown.
   img: ({ alt }) => (alt ? <span>{alt}</span> : null),
-  // Web links open in a new tab that can't reach back into this page.
+  // Secure web links (https://) open in a new tab that can't reach back into this page.
   // Email links and links within this page open normally.
-  // Anything else (an empty link, or one missing "https://") would leave the site and lose the
-  // conversation, so it is shown as plain text.
+  // Anything else is shown as plain text: an empty link or one missing "https://" would leave
+  // the site and lose the conversation, and an http:// link is not secure.
   a: ({ href, children }) => {
-    const external = /^https?:\/\//i.test(href ?? "");
+    const external = /^https:\/\//i.test(href ?? "");
     if (!external && !/^(mailto:|#)/i.test(href ?? "")) {
       return <span>{children}</span>;
     }
