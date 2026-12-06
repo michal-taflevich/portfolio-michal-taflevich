@@ -41,7 +41,8 @@ beforeEach(() => {
 });
 
 // The chat starts closed behind a floating button: render it and click the button.
-const toggle = () => screen.getByRole("button", { name: /^Chat with my AI assistant/ });
+const toggle = () =>
+  screen.getByRole("button", { name: /^Ask About Me: chat with my AI assistant/ });
 const openChat = () => {
   render(<Chat />);
   fireEvent.click(toggle());
@@ -82,24 +83,65 @@ test("the Escape key closes the chat even when the focus is outside it", () => {
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("the closed button says what it is, not just an icon", () => {
+test("the closed button says what it is, and its name starts with the words it shows", () => {
   render(<Chat />);
   expect(toggle().textContent).toContain("Ask About Me");
+  expect(toggle().getAttribute("aria-label")).toMatch(/^Ask About Me/);
 });
+
+test("Escape while a word is being composed (e.g. Japanese input) does not close the chat", () => {
+  openChat();
+  fireEvent.keyDown(screen.getByLabelText("Your question"), { key: "Escape", isComposing: true });
+  expect(screen.getByRole("dialog")).toBeDefined();
+});
+
+// jsdom has no layout, so fake the message list's sizes and scroll position.
+const fakeScroll = () => {
+  const list = document.querySelector("#chat [aria-live]") as HTMLElement;
+  const box = { scrollTop: 0, scrollHeight: 500, clientHeight: 200 };
+  for (const key of ["scrollTop", "scrollHeight", "clientHeight"] as const) {
+    Object.defineProperty(list, key, {
+      configurable: true,
+      get: () => box[key],
+      set: (value: number) => (box[key] = value),
+    });
+  }
+  return { list, box };
+};
 
 test("shows the newest message when the chat opens", () => {
   chatState({ messages: [message("1", "user", "Hi"), message("2", "assistant", "Hello")] });
   render(<Chat />);
-  const list = document.querySelector("#chat [aria-live]") as HTMLElement;
-  let scrollTop = 0;
-  Object.defineProperty(list, "scrollHeight", { configurable: true, value: 500 });
-  Object.defineProperty(list, "scrollTop", {
-    configurable: true,
-    get: () => scrollTop,
-    set: (value: number) => (scrollTop = value),
-  });
+  const { box } = fakeScroll();
   fireEvent.click(toggle());
-  expect(scrollTop).toBe(500);
+  expect(box.scrollTop).toBe(500);
+});
+
+test("follows a streaming answer, but not after the visitor scrolls up to read", () => {
+  chatState({ status: "streaming", messages: [message("1", "user", "Hi")] });
+  const { rerender } = render(<Chat />);
+  const { list, box } = fakeScroll();
+  fireEvent.click(toggle());
+
+  // At the bottom: a new chunk of the answer scrolls down to it.
+  box.scrollHeight = 600;
+  chatState({
+    status: "streaming",
+    messages: [message("1", "user", "Hi"), message("2", "assistant", "Michal")],
+  });
+  rerender(<Chat />);
+  expect(box.scrollTop).toBe(600);
+
+  // The visitor scrolls up: the next chunk leaves them where they are.
+  box.scrollTop = 0;
+  fireEvent.scroll(list);
+  box.scrollHeight = 700;
+  chatState({
+    status: "streaming",
+    messages: [message("1", "user", "Hi"), message("2", "assistant", "Michal studies")],
+  });
+  rerender(<Chat />);
+  expect(box.scrollTop).toBe(0);
 });
 
 test("marks the button when an answer or error arrives while the chat is closed", () => {
@@ -107,18 +149,20 @@ test("marks the button when an answer or error arrives while the chat is closed"
   const { rerender } = render(<Chat />);
   fireEvent.click(toggle());
   fireEvent.click(screen.getByRole("button", { name: "Close chat" }));
-  expect(toggle().getAttribute("aria-label")).toBe("Chat with my AI assistant");
+  expect(toggle().getAttribute("aria-label")).toBe("Ask About Me: chat with my AI assistant");
 
   chatState({
     status: "ready",
     messages: [message("1", "user", "Hi"), message("2", "assistant", "Hello")],
   });
   rerender(<Chat />);
-  expect(toggle().getAttribute("aria-label")).toBe("Chat with my AI assistant (new message)");
+  expect(toggle().getAttribute("aria-label")).toBe(
+    "Ask About Me: chat with my AI assistant (new message)",
+  );
   expect(screen.getByText("New message in the chat")).toBeDefined();
 
   fireEvent.click(toggle());
-  expect(toggle().getAttribute("aria-label")).toBe("Chat with my AI assistant");
+  expect(toggle().getAttribute("aria-label")).toBe("Ask About Me: chat with my AI assistant");
 });
 
 test("the floating button closes the chat when it is open", () => {

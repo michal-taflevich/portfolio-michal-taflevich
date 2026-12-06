@@ -46,6 +46,8 @@ export default function Chat() {
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  // True while the visitor is at the bottom of the conversation (not scrolled up to read).
+  const atBottomRef = useRef(true);
   const { messages, sendMessage, status, error, regenerate, stop, clearError } = useChat();
 
   const busy = status === "submitted" || status === "streaming";
@@ -77,10 +79,19 @@ export default function Chat() {
     }
   }, [open]);
 
-  // Show the newest message: when the chat opens, and as messages and errors arrive.
+  // When the chat opens, show the newest message.
   useEffect(() => {
     const list = listRef.current;
     if (open && list) {
+      list.scrollTop = list.scrollHeight;
+      atBottomRef.current = true;
+    }
+  }, [open]);
+
+  // As messages and errors arrive, follow them, unless the visitor scrolled up to read.
+  useEffect(() => {
+    const list = listRef.current;
+    if (open && list && atBottomRef.current) {
       list.scrollTop = list.scrollHeight;
     }
   }, [open, messages, failed]);
@@ -97,7 +108,8 @@ export default function Chat() {
       return;
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      // While an input method (e.g. Japanese) is composing a word, Escape cancels the word instead.
+      if (event.key === "Escape" && !event.isComposing) {
         close();
       }
     }
@@ -160,6 +172,10 @@ export default function Chat() {
 
         <div
           ref={listRef}
+          onScroll={(event) => {
+            const list = event.currentTarget;
+            atBottomRef.current = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+          }}
           aria-live="polite"
           className="mt-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
         >
@@ -268,7 +284,9 @@ export default function Chat() {
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
         aria-label={
-          unseen ? "Chat with my AI assistant (new message)" : "Chat with my AI assistant"
+          unseen
+            ? "Ask About Me: chat with my AI assistant (new message)"
+            : "Ask About Me: chat with my AI assistant"
         }
         aria-expanded={open}
         aria-controls="chat"
