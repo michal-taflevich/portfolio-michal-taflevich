@@ -57,7 +57,7 @@ export const profile = {
     "Snack Bar Shift Supervisor, Rav-Hen Cinema, 2021: managed shifts and customer service " +
       "in a busy environment.",
   ],
-  github: "https://github.com/michaltap2003-sketch",
+  github: "https://github.com/michal-taflevich",
   linkedin: "https://www.linkedin.com/in/michal-taflevich-a15a5244a/",
   email: "michaltap2003@gmail.com",
 };
