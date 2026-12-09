@@ -1,7 +1,9 @@
 // All the chat's limits in one place. Change a number here, not in the code.
 
 // One cheap model, reached through the Vercel AI Gateway (no API key in the code).
-export const CHAT_MODEL = "anthropic/claude-haiku-5.5";
+// Chosen because the AI Gateway's free monthly credit covers it (Claude Haiku is not included
+// there), its provider keeps no data and doesn't train on visitors' questions, and it is fast.
+export const CHAT_MODEL = "google/gemini-2.5-flash-lite";
 
 // The longest answer the model may write (in tokens, roughly 3/4 of a word each).
 export const MAX_OUTPUT_TOKENS = 400;
