@@ -56,12 +56,4 @@ export const projects: Project[] = [
     repo: "https://github.com/michal-taflevich/Computer-Networks-Project",
     team: "Team of 2",
   },
-  {
-    title: "This Portfolio",
-    description:
-      "The site you are on: a personal portfolio with light and dark themes and an AI chat " +
-      "that answers questions about me.",
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
-    repo: "https://github.com/michal-taflevich/portfolio-michal-taflevich",
-  },
 ];
