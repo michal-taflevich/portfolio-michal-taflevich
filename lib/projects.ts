@@ -29,12 +29,11 @@ export const projects: Project[] = [
   {
     title: "Cost Manager",
     description:
-      "A full-stack personal expense manager: track costs by category, set monthly budgets, " +
-      "convert between ILS, USD, EUR and GBP, and export monthly and yearly reports to Excel " +
-      "and PDF.",
-    tech: ["React", "Node.js", "Express", "MongoDB"],
+      "A personal expense manager that runs entirely in the browser: add costs by category, " +
+      "convert between ILS, USD, EUR and GBP, and view monthly and yearly reports.",
+    tech: ["React"],
     repo: "https://github.com/ofiravivi1/cost-manager-project",
-    team: "Team of 3",
+    team: "Team of 3 · Client-Side Development course",
     inDevelopment: true,
   },
   {

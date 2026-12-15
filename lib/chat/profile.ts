@@ -35,9 +35,10 @@ export const profile = {
     "Smart Parking (in development): a full-stack system that shows available and occupied " +
       "parking spots in real time from sensor data, built at Paltak with mentors. Michal " +
       "develops the frontend (React, Vite, Tailwind CSS) in sprints, with Git.",
-    "Cost Manager (in development): an expense app built from scratch by a team of three. " +
-      "An API-based app with user login and a monthly budget per category that tracks " +
-      "spending against it.",
+    "Cost Manager (in development): a course project for Client-Side Development, built by " +
+      "a team of three. A React expense manager that runs entirely in the browser (no server " +
+      "and no user accounts): add costs by category, convert between ILS, USD, EUR and GBP, " +
+      "and view monthly and yearly reports.",
     "Emotion Classification in Text: a machine learning model in Python that classifies " +
       "short texts into six emotions (team of three), including text processing, model " +
       "tuning and evaluation.",
