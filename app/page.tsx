@@ -1,4 +1,5 @@
 import Chat from "@/components/Chat";
+import Contact from "@/components/Contact";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import { profile } from "@/lib/chat/profile";
@@ -33,6 +34,8 @@ export default function Home() {
       <Skills />
 
       <Projects />
+
+      <Contact />
 
       <Chat />
     </main>

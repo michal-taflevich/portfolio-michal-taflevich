@@ -2,17 +2,17 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 type NavItem = {
   label: string;
-  // The id of the section to scroll to. No href = the section doesn't exist yet (plain text).
-  href?: string;
+  // The id of the section to scroll to.
+  href: string;
 };
 
-// To add a navbar item, add it here. When a new section is built, give its item an href.
+// To add a navbar item, add it here with the id of its section.
 export const navItems: NavItem[] = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
-  { label: "Contact" },
+  { label: "Contact", href: "#contact" },
 ];
 
 export default function Navbar() {
@@ -31,16 +31,12 @@ export default function Navbar() {
           <ul className="flex gap-1.5 text-[13px] font-medium min-[390px]:gap-3 min-[390px]:text-sm text-zinc-700 sm:gap-10 sm:text-base dark:text-zinc-200">
             {navItems.map(({ label, href }) => (
               <li key={label}>
-                {href ? (
-                  <a
-                    href={href}
-                    className="underline-offset-8 transition-colors hover:text-black hover:underline dark:hover:text-white"
-                  >
-                    {label}
-                  </a>
-                ) : (
-                  label
-                )}
+                <a
+                  href={href}
+                  className="underline-offset-8 transition-colors hover:text-black hover:underline dark:hover:text-white"
+                >
+                  {label}
+                </a>
               </li>
             ))}
           </ul>
