@@ -23,7 +23,7 @@ export const projects: Project[] = [
       "My final-year Computer Science project, where I build the frontend.",
     tech: ["React", "Vite", "Tailwind CSS"],
     repo: "https://github.com/Smart-Parking-CS-Project/smart-parking-system",
-    team: "Team project",
+    team: "Team of 5 students, guided by a mentor",
     inDevelopment: true,
   },
   {

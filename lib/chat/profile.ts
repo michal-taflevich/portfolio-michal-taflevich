@@ -33,8 +33,9 @@ export const profile = {
   lookingFor: "A student developer position in Backend or Full Stack",
   projects: [
     "Smart Parking (in development): a full-stack system that shows available and occupied " +
-      "parking spots in real time from sensor data, built at Paltak with mentors. Michal " +
-      "develops the frontend (React, Vite, Tailwind CSS) in sprints, with Git.",
+      "parking spots in real time from sensor data, built at Paltak by a team of five " +
+      "students guided by a mentor. Michal develops the frontend (React, Vite, Tailwind CSS) " +
+      "in sprints, with Git.",
     "Cost Manager (in development): a course project for Client-Side Development, built by " +
       "a team of three. A React expense manager that runs entirely in the browser (no server " +
       "and no user accounts): add costs by category, convert between ILS, USD, EUR and GBP, " +
