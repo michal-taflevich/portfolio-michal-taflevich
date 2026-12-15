@@ -164,17 +164,14 @@ export default function Chat() {
         role="dialog"
         aria-labelledby="chat-heading"
         hidden={!open}
-        className={`${open ? "flex" : "hidden"} fixed right-4 bottom-24 z-50 max-h-[calc(100dvh-11rem)] w-[calc(100vw-2rem)] flex-col rounded-2xl border border-zinc-200 bg-white p-4 shadow-xl sm:right-6 sm:w-96 dark:border-zinc-800 dark:bg-zinc-950`}
+        className={`${open ? "flex" : "hidden"} fixed right-4 bottom-24 z-50 max-h-[calc(100dvh-11rem)] w-[calc(100vw-2rem)] flex-col rounded-2xl border border-line bg-card p-4 shadow-xl sm:right-6 sm:w-96`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2
-              id="chat-heading"
-              className="text-lg font-semibold tracking-tight text-black dark:text-zinc-50"
-            >
+            <h2 id="chat-heading" className="font-serif text-2xl font-semibold">
               Ask About Me
             </h2>
-            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-muted">
               An AI assistant that answers questions about my studies, projects and experience.
             </p>
           </div>
@@ -182,7 +179,7 @@ export default function Chat() {
             type="button"
             onClick={close}
             aria-label="Close chat"
-            className="rounded-md p-1 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+            className="rounded-md p-1 text-muted transition-colors hover:bg-band hover:text-ink"
           >
             <LuX aria-hidden="true" className="size-5" />
           </button>
@@ -204,7 +201,7 @@ export default function Chat() {
                   key={suggestion}
                   type="button"
                   onClick={() => send(suggestion)}
-                  className="rounded-full border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                  className="rounded-full border border-line px-3 py-1.5 text-sm text-body transition-colors hover:border-accent hover:bg-band"
                 >
                   {suggestion}
                 </button>
@@ -224,8 +221,8 @@ export default function Chat() {
                 dir="auto"
                 className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm leading-6 wrap-break-word ${
                   fromVisitor
-                    ? "self-end whitespace-pre-wrap bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                    : "self-start bg-zinc-100 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                    ? "self-end whitespace-pre-wrap bg-ink text-page"
+                    : "self-start bg-band text-ink"
                 }`}
               >
                 <span className="sr-only">{fromVisitor ? "You: " : "Assistant: "}</span>
@@ -243,9 +240,7 @@ export default function Chat() {
             );
           })}
 
-          {status === "submitted" && (
-            <p className="self-start text-sm text-zinc-500 dark:text-zinc-400">Thinking…</p>
-          )}
+          {status === "submitted" && <p className="self-start text-sm text-muted">Thinking…</p>}
 
           {failed && (
             <div
@@ -289,12 +284,12 @@ export default function Chat() {
             maxLength={MAX_MESSAGE_LENGTH}
             placeholder="Ask a question about Michal…"
             autoComplete="off"
-            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-base text-zinc-900 outline-none sm:text-sm focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-700 dark:text-zinc-100"
+            className="min-w-0 flex-1 rounded-lg border border-line bg-transparent px-3 py-2 text-base text-ink outline-none sm:text-sm focus-visible:ring-2 focus-visible:ring-accent"
           />
           <button
             type="submit"
             disabled={busy || input.trim() === ""}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-opacity disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
+            className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-page transition-opacity disabled:opacity-40"
           >
             Send
           </button>
@@ -317,7 +312,7 @@ export default function Chat() {
         }
         aria-expanded={open}
         aria-controls="chat"
-        className={`fixed right-4 bottom-4 z-50 flex h-14 items-center justify-center gap-2 rounded-full bg-zinc-900 text-white shadow-lg transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none sm:right-6 sm:bottom-6 dark:bg-zinc-100 dark:text-zinc-900 ${
+        className={`fixed right-4 bottom-4 z-50 flex h-14 items-center justify-center gap-2 rounded-full border border-line bg-card text-ink shadow-[0_10px_30px_var(--card-shadow)] transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none sm:right-6 sm:bottom-6 ${
           open ? "w-14" : "px-5"
         }`}
       >
@@ -325,14 +320,14 @@ export default function Chat() {
           <LuX aria-hidden="true" className="size-6" />
         ) : (
           <>
-            <LuMessageCircle aria-hidden="true" className="size-6" />
-            <span className="text-sm font-medium">Ask About Me</span>
+            <LuMessageCircle aria-hidden="true" className="size-5 text-accent" />
+            <span className="text-[15px]">Ask About Me</span>
           </>
         )}
         {unseen && (
           <span
             aria-hidden="true"
-            className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-white bg-red-500 dark:border-zinc-900"
+            className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-card bg-accent"
           />
         )}
       </button>

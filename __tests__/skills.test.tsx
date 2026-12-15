@@ -8,7 +8,7 @@ afterEach(() => {
 
 test("renders the Skills heading", () => {
   render(<Skills />);
-  expect(screen.getByRole("heading", { level: 2, name: "Skills" })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 2, name: "Skills & tools" })).toBeDefined();
 });
 
 test("renders all 12 skills with their names", () => {

@@ -1,4 +1,4 @@
-import { FaGithub } from "react-icons/fa6";
+import SectionHeading from "@/components/SectionHeading";
 import { projects } from "@/lib/projects";
 
 export default function Projects() {
@@ -6,40 +6,31 @@ export default function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="scroll-mt-20 mt-16 w-full max-w-4xl"
+      className="mx-auto w-full max-w-[1120px] scroll-mt-28 px-6 pt-26 pb-28 sm:scroll-mt-24 sm:px-8"
     >
-      <h2
-        id="projects-heading"
-        className="text-center text-2xl font-semibold tracking-tight text-black dark:text-zinc-50"
-      >
-        Projects
-      </h2>
+      <SectionHeading id="projects-heading">Projects</SectionHeading>
 
-      {/* 1 card per row on phones, 2 from sm up. justify-center keeps an odd last card centered.
-          The width is half the row minus half the gap (gap-6 = 1.5rem). */}
-      <ul className="mt-12 flex flex-wrap justify-center gap-6">
+      {/* 1 card per row on phones, 2 from md up. */}
+      <ul className="mt-14 grid gap-7 md:grid-cols-2">
         {projects.map(({ title, description, tech, repo, team, inDevelopment }) => (
-          <li key={title} className="flex w-full sm:w-[calc(50%-0.75rem)]">
-            <article className="flex w-full flex-col rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="text-lg font-semibold text-black dark:text-zinc-50">{title}</h3>
-                {inDevelopment && (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                    In development
-                  </span>
-                )}
-              </div>
-              {team && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{team}</p>}
+          <li key={title} className="flex">
+            {/* On hover the card lifts a little and gets a soft rose border and glow. */}
+            <article className="card-glow group flex w-full flex-col gap-3.5 rounded-2xl border border-card-line bg-card p-8 transition duration-300 hover:-translate-y-1.5 hover:border-card-hover motion-reduce:hover:translate-y-0 sm:p-10">
+              {inDevelopment && (
+                <span className="self-start rounded-full bg-badge px-3 py-1 text-xs tracking-[0.08em] whitespace-nowrap text-badge-text uppercase">
+                  In development
+                </span>
+              )}
+              <h3 className="font-serif text-[30px] leading-[1.15] font-semibold">{title}</h3>
+              {team && <p className="text-sm text-muted">{team}</p>}
 
-              <p className="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-                {description}
-              </p>
+              <p className="leading-[1.75] font-light text-body">{description}</p>
 
-              <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-2">
+              <ul aria-label="Technologies" className="mt-1 flex flex-wrap gap-2">
                 {tech.map((name) => (
                   <li
                     key={name}
-                    className="rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                    className="rounded-full border border-pill-line bg-pill px-3 py-1 text-[13px] text-pill-text"
                   >
                     {name}
                   </li>
@@ -47,19 +38,22 @@ export default function Projects() {
               </ul>
 
               {/* mt-auto pushes the link to the bottom, so links line up across a row */}
-              <div className="mt-auto pt-5">
-                <a
-                  href={repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-zinc-800 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-100"
+              <a
+                href={repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline-grow mt-auto self-start pt-3 pb-1 text-sm tracking-[0.1em] uppercase outline-none hover:text-accent focus-visible:text-accent"
+              >
+                View on GitHub
+                <span
+                  aria-hidden="true"
+                  className="ms-1.5 inline-block transition-transform duration-300 group-hover:translate-x-1"
                 >
-                  <FaGithub aria-hidden="true" className="size-4" />
-                  View on GitHub
-                  {/* Screen readers hear which project and that a new tab opens */}
-                  <span className="sr-only">: {title} (opens in a new tab)</span>
-                </a>
-              </div>
+                  →
+                </span>
+                {/* Screen readers hear which project and that a new tab opens */}
+                <span className="sr-only">: {title} (opens in a new tab)</span>
+              </a>
             </article>
           </li>
         ))}

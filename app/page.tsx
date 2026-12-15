@@ -1,34 +1,78 @@
+import Image from "next/image";
 import Chat from "@/components/Chat";
 import Contact from "@/components/Contact";
+import Ornament from "@/components/Ornament";
 import Projects from "@/components/Projects";
+import SectionHeading from "@/components/SectionHeading";
 import Skills from "@/components/Skills";
 import { profile } from "@/lib/chat/profile";
 
 export default function Home() {
   return (
-    <main
-      id="home"
-      className="scroll-mt-16 flex flex-1 flex-col items-center justify-center bg-zinc-50 px-6 py-24 font-sans dark:bg-black"
-    >
-      <h1 className="text-4xl font-semibold tracking-tight text-black sm:text-5xl dark:text-zinc-50">
-        {profile.name}
-      </h1>
-      <p className="mt-4 text-lg text-zinc-600 sm:text-xl dark:text-zinc-400">{profile.title}</p>
+    <main className="flex flex-1 flex-col">
+      <section
+        id="home"
+        className="mx-auto flex w-full max-w-[1120px] scroll-mt-28 flex-wrap items-center justify-between gap-x-16 gap-y-14 px-6 pt-16 pb-24 sm:scroll-mt-24 sm:px-8 sm:pt-22 sm:pb-28"
+      >
+        <div className="min-w-0 flex-[999_1_520px]">
+          <p className="rise text-sm tracking-[0.2em] text-accent uppercase">
+            <span>{profile.title}</span> · <span>{profile.location.split(",")[0]}</span>
+          </p>
+          <h1 className="mt-6 -ms-[0.1em] font-serif text-5xl leading-[1.05] font-medium tracking-tight sm:text-[80px]">
+            {/* Each name is "written" in turn; the padding keeps the letters from being clipped. */}
+            <span className="write inline-block px-[0.1em] py-[0.06em]">Michal</span>{" "}
+            <em className="write inline-block py-[0.06em] ps-[0.04em] pe-[0.14em] text-accent [animation-delay:1.1s]">
+              Taflevich
+            </em>
+          </h1>
+          <p className="rise mt-7 max-w-[500px] text-lg leading-[1.7] font-light text-body [animation-delay:1.7s] sm:text-[19px]">
+            I build websites and apps that feel smooth, intuitive and genuinely pleasant to use,
+            with a growing love for what happens behind the scenes.
+          </p>
+          <div className="rise mt-10 flex flex-wrap gap-4 text-sm tracking-[0.1em] uppercase [animation-delay:1.9s]">
+            <a
+              href="#projects"
+              className="rounded-full bg-ink px-7 py-4 text-page transition-opacity hover:opacity-85"
+            >
+              View my work
+            </a>
+            <a
+              href="#contact"
+              className="rounded-full border border-ink px-7 py-[15px] transition-colors hover:border-accent hover:text-accent"
+            >
+              Get in touch
+            </a>
+          </div>
+        </div>
+
+        {/* The photo in an arch, with a thin outline offset behind it. */}
+        <div className="rise relative mx-auto shrink-0 [animation-delay:0.2s] lg:mr-20 lg:ml-0">
+          <div
+            aria-hidden="true"
+            className="absolute -top-3 right-3 bottom-3 -left-3 rounded-t-[200px] rounded-b-xl border border-frame"
+          />
+          <Image
+            src="/michal.jpg"
+            alt="Michal Taflevich"
+            width={220}
+            height={280}
+            loading="eager"
+            className="relative h-[280px] w-[220px] rounded-t-[200px] rounded-b-xl object-cover"
+          />
+        </div>
+      </section>
+
+      <Ornament lineWidth="w-[120px]" lineClassName="bg-line" />
 
       <section
         id="about"
         aria-labelledby="about-heading"
-        className="scroll-mt-20 mt-16 w-full max-w-2xl"
+        className="mx-auto w-full max-w-[820px] scroll-mt-28 px-6 pt-20 pb-24 text-center sm:scroll-mt-24 sm:px-8"
       >
-        <h2
-          id="about-heading"
-          className="text-center text-2xl font-semibold tracking-tight text-black dark:text-zinc-50"
-        >
-          About Me
-        </h2>
-        <p className="mt-4 text-base leading-7 text-zinc-600 sm:text-lg sm:leading-8 dark:text-zinc-400">
-          {profile.about}
-        </p>
+        <SectionHeading id="about-heading">
+          About <em>me</em>
+        </SectionHeading>
+        <p className="mt-9 text-lg leading-[1.85] font-light text-body">{profile.about}</p>
       </section>
 
       <Skills />

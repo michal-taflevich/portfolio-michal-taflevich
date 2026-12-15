@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa6";
 import { LuCode, LuCodeXml } from "react-icons/lu";
 import { SiCplusplus } from "react-icons/si";
+import SectionHeading from "@/components/SectionHeading";
 import { type SkillName, skillNames } from "@/lib/skills";
 
 type Skill = {
@@ -43,30 +44,27 @@ export default function Skills() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="scroll-mt-20 mt-16 w-full max-w-2xl"
+      className="w-full scroll-mt-28 bg-band px-6 pt-22 pb-24 sm:scroll-mt-24 sm:px-8"
     >
-      <h2
-        id="skills-heading"
-        className="text-center text-2xl font-semibold tracking-tight text-black dark:text-zinc-50"
-      >
-        Skills
-      </h2>
+      <SectionHeading id="skills-heading">
+        Skills &amp; <em>tools</em>
+      </SectionHeading>
 
       {/* gap-y is larger than the tooltip height so a tooltip never covers the row above */}
-      <ul className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-14 sm:gap-x-10">
+      <ul className="mx-auto mt-16 flex max-w-[760px] flex-wrap justify-center gap-x-10 gap-y-14 sm:gap-x-[52px]">
         {skills.map(({ name, Icon }) => (
           <li key={name}>
             {/* tabIndex lets keyboard users (and a tap on phones) focus the icon to see its name */}
             <span
               tabIndex={0}
-              className="group relative flex rounded-md text-zinc-800 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-100"
+              className="group relative flex rounded-md text-ink transition-colors duration-200 outline-none hover:text-accent focus:text-accent focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Icon
                 aria-hidden="true"
-                className="size-12 transition-transform duration-200 group-hover:scale-110 group-focus:scale-110"
+                className="size-11 transition-transform duration-200 group-hover:scale-110 group-focus:scale-110"
               />
               {/* The name: hidden until hover or focus, but always readable by screen readers */}
-              <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded bg-zinc-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus:opacity-100 dark:bg-zinc-100 dark:text-zinc-900">
+              <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-md bg-ink px-2.5 py-1 text-xs font-medium tracking-wide whitespace-nowrap text-page opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus:opacity-100">
                 {name}
               </span>
             </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { BsMoonFill, BsSunFill } from "react-icons/bs";
+import { LuMoon, LuSun } from "react-icons/lu";
 import { toggleTheme } from "@/lib/theme";
 
 export default function ThemeToggle() {
@@ -11,12 +11,12 @@ export default function ThemeToggle() {
       aria-label="Toggle dark mode"
       title="Toggle dark mode"
       // Position is set by the parent (the Navbar), not here.
-      className="rounded-full bg-zinc-200 p-2.5 text-zinc-800 shadow-md transition-colors hover:bg-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+      className="flex size-11 items-center justify-center rounded-full border border-line text-ink transition duration-500 hover:-rotate-[25deg] hover:border-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none motion-reduce:hover:rotate-0"
     >
       {/* Both icons are always rendered; CSS shows the right one.
           In dark mode: sun ("switch to light"). In light mode: moon ("switch to dark"). */}
-      <BsSunFill aria-hidden="true" className="hidden size-5 dark:block" />
-      <BsMoonFill aria-hidden="true" className="block size-5 dark:hidden" />
+      <LuSun aria-hidden="true" className="hidden size-[18px] dark:block" />
+      <LuMoon aria-hidden="true" className="block size-[18px] dark:hidden" />
     </button>
   );
 }

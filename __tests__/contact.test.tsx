@@ -9,7 +9,7 @@ afterEach(() => {
 
 test("renders the Contact heading", () => {
   render(<Contact />);
-  expect(screen.getByRole("heading", { level: 2, name: "Contact" })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 2, name: "Contact me" })).toBeDefined();
 });
 
 test("the email link opens the mail app, in the same tab", () => {

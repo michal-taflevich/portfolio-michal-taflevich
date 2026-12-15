@@ -21,19 +21,17 @@ const components: Components = {
   ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 ps-5">{children}</ol>,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
   code: ({ children }) => (
-    <code className="rounded bg-zinc-200 px-1 py-0.5 text-[0.85em] dark:bg-zinc-800">
-      {children}
-    </code>
+    <code className="rounded bg-card px-1 py-0.5 text-[0.85em]">{children}</code>
   ),
   // Wide content scrolls inside the bubble instead of sticking out of it.
   pre: ({ children }) => (
-    <pre className="my-2 overflow-x-auto rounded-lg bg-zinc-200 p-2 dark:bg-zinc-800 [&_code]:bg-transparent [&_code]:p-0">
+    <pre className="my-2 overflow-x-auto rounded-lg bg-card p-2 [&_code]:bg-transparent [&_code]:p-0">
       {children}
     </pre>
   ),
   table: ({ children }) => (
     <div className="my-2 overflow-x-auto">
-      <table className="border-collapse text-start [&_td]:border [&_td]:border-zinc-300 [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-zinc-300 [&_th]:px-2 [&_th]:py-1 dark:[&_td]:border-zinc-700 dark:[&_th]:border-zinc-700">
+      <table className="border-collapse text-start [&_td]:border [&_td]:border-line [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-line [&_th]:px-2 [&_th]:py-1">
         {children}
       </table>
     </div>
