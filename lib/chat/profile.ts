@@ -37,7 +37,7 @@ export const profile = {
       "students guided by a mentor. Michal develops the frontend (React, Vite, Tailwind CSS) " +
       "in sprints, with Git.",
     "Cost Manager (in development): a course project for Client-Side Development, built by " +
-      "a team of three. A React expense manager that runs entirely in the browser (no server " +
+      "a team of two. A React expense manager that runs entirely in the browser (no server " +
       "and no user accounts): add costs by category, convert between ILS, USD, EUR and GBP, " +
       "and view monthly and yearly reports.",
     "Emotion Classification in Text: a machine learning model in Python that classifies " +

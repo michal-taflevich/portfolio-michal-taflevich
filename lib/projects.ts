@@ -33,7 +33,7 @@ export const projects: Project[] = [
       "convert between ILS, USD, EUR and GBP, and view monthly and yearly reports.",
     tech: ["React"],
     repo: "https://github.com/ofiravivi1/cost-manager-project",
-    team: "Team of 3 · Client-Side Development course",
+    team: "Team of 2 · Client-Side Development course",
     inDevelopment: true,
   },
   {
