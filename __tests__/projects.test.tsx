@@ -1,0 +1,56 @@
+import { afterEach, expect, test } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import Projects from "../components/Projects";
+import { projects } from "../lib/projects";
+
+afterEach(() => {
+  cleanup();
+});
+
+test("renders the Projects heading", () => {
+  render(<Projects />);
+  expect(screen.getByRole("heading", { level: 2, name: "Projects" })).toBeDefined();
+});
+
+test("renders a card for every project, with its title", () => {
+  render(<Projects />);
+  expect(screen.getAllByRole("article")).toHaveLength(projects.length);
+  for (const { title } of projects) {
+    expect(screen.getByRole("heading", { level: 3, name: title })).toBeDefined();
+  }
+});
+
+test("each card lists its technologies", () => {
+  render(<Projects />);
+  const cards = screen.getAllByRole("article");
+  projects.forEach(({ tech }, i) => {
+    const list = within(cards[i]).getByRole("list", { name: "Technologies" });
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(tech);
+  });
+});
+
+test("each card links to its GitHub repository in a new, safe tab", () => {
+  render(<Projects />);
+  const cards = screen.getAllByRole("article");
+  projects.forEach(({ title, repo }, i) => {
+    const link = within(cards[i]).getByRole("link", {
+      name: new RegExp(`View on GitHub: ${title}`),
+    });
+    expect(link.getAttribute("href")).toBe(repo);
+    expect(repo).toMatch(/^https:\/\/github\.com\//);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+});
+
+test("only projects still being built show the In development badge", () => {
+  render(<Projects />);
+  const cards = screen.getAllByRole("article");
+  projects.forEach(({ inDevelopment }, i) => {
+    expect(within(cards[i]).queryByText("In development") !== null).toBe(Boolean(inDevelopment));
+  });
+});
