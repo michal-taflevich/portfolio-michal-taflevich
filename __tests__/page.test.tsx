@@ -16,9 +16,14 @@ test("renders the title", () => {
   expect(screen.getByText("Computer Science Student")).toBeDefined();
 });
 
+test("shows the photo with a description", () => {
+  render(<Home />);
+  expect(screen.getByRole("img", { name: "Michal Taflevich" })).toBeDefined();
+});
+
 test("renders the About Me section", () => {
   render(<Home />);
-  expect(screen.getByRole("heading", { level: 2, name: "About Me" })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 2, name: "About me" })).toBeDefined();
   expect(screen.getByText(/Computer Science student at HIT/)).toBeDefined();
 });
 

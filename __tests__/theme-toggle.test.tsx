@@ -6,7 +6,7 @@ import { THEME_STORAGE_KEY, themeInitScript } from "../lib/theme";
 const html = document.documentElement;
 
 beforeEach(() => {
-  // Start every test like the real site: dark, with nothing saved.
+  // Start every test in dark mode, with nothing saved.
   html.classList.add("dark");
   localStorage.clear();
 });
@@ -44,7 +44,20 @@ test("the startup script applies a saved light choice", () => {
   expect(html.classList.contains("dark")).toBe(false);
 });
 
-test("the startup script keeps dark when nothing is saved", () => {
+test("the startup script applies a saved dark choice", () => {
+  html.classList.remove("dark");
+  localStorage.setItem(THEME_STORAGE_KEY, "dark");
+  new Function(themeInitScript)();
+  expect(html.classList.contains("dark")).toBe(true);
+});
+
+test("the startup script keeps light (the default) when nothing is saved", () => {
+  html.classList.remove("dark");
+  new Function(themeInitScript)();
+  expect(html.classList.contains("dark")).toBe(false);
+});
+
+test("the startup script changes nothing when nothing is saved", () => {
   new Function(themeInitScript)();
   expect(html.classList.contains("dark")).toBe(true);
 });

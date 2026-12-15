@@ -7,8 +7,8 @@ type NavItem = {
 };
 
 // To add a navbar item, add it here with the id of its section.
+// The name on the left ("Michal T.") links to the top of the page.
 export const navItems: NavItem[] = [
-  { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
@@ -19,22 +19,19 @@ export default function Navbar() {
   return (
     // sticky top-0: stays at the top of the screen while scrolling.
     // Solid background so page text scrolling underneath doesn't mix with it.
-    <header className="sticky top-0 z-20 font-sans border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-black">
-      {/* 3 columns: [empty | items | toggle]. The side columns have the same width,
-          so the items are exactly centered and never touch the toggle.
-          On very small phones (under 390px) the empty column is dropped to make room. */}
-      <div className="grid h-16 grid-cols-[1fr_2.5rem] items-center min-[390px]:grid-cols-[2.5rem_1fr_2.5rem] px-3 sm:px-4">
-        <div aria-hidden="true" className="hidden min-[390px]:block" />
+    <header className="sticky top-0 z-20 border-b border-line/60 bg-page">
+      {/* Phones: name and toggle on the first row, the links on a second row.
+          From sm up: everything on one row. */}
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-9 gap-y-2 px-5 py-3 sm:px-8 sm:py-5">
+        <a href="#home" className="font-serif text-[26px] font-semibold tracking-wide">
+          Michal <em className="text-accent">T.</em>
+        </a>
 
-        <nav aria-label="Main" className="justify-self-center">
-          {/* Text and gaps grow with the screen: tiny phones → regular phones → desktop */}
-          <ul className="flex gap-1.5 text-[13px] font-medium min-[390px]:gap-3 min-[390px]:text-sm text-zinc-700 sm:gap-10 sm:text-base dark:text-zinc-200">
+        <nav aria-label="Main" className="order-3 w-full sm:order-2 sm:ms-auto sm:w-auto">
+          <ul className="flex justify-between text-xs tracking-[0.15em] uppercase min-[390px]:text-[13px] sm:justify-end sm:gap-9 sm:text-sm sm:tracking-[0.14em]">
             {navItems.map(({ label, href }) => (
               <li key={label}>
-                <a
-                  href={href}
-                  className="underline-offset-8 transition-colors hover:text-black hover:underline dark:hover:text-white"
-                >
+                <a href={href} className="underline-grow inline-block py-2 hover:text-accent">
                   {label}
                 </a>
               </li>
@@ -42,7 +39,7 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <div className="justify-self-end">
+        <div className="order-2 sm:order-3">
           <ThemeToggle />
         </div>
       </div>
