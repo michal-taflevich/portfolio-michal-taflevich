@@ -26,17 +26,19 @@ test("contains the theme toggle button", () => {
   expect(within(header).getByRole("button", { name: "Toggle dark mode" })).toBeDefined();
 });
 
-test("Home, About and Skills link to their sections", () => {
+test("Home, About, Skills and Projects link to their sections", () => {
   render(<Navbar />);
   const nav = screen.getByRole("navigation", { name: "Main" });
   expect(within(nav).getByRole("link", { name: "Home" }).getAttribute("href")).toBe("#home");
   expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("#about");
   expect(within(nav).getByRole("link", { name: "Skills" }).getAttribute("href")).toBe("#skills");
+  expect(within(nav).getByRole("link", { name: "Projects" }).getAttribute("href")).toBe(
+    "#projects",
+  );
 });
 
-test("Projects and Contact are not links yet", () => {
+test("Contact is not a link yet", () => {
   render(<Navbar />);
   const nav = screen.getByRole("navigation", { name: "Main" });
-  expect(within(nav).queryByRole("link", { name: "Projects" })).toBeNull();
   expect(within(nav).queryByRole("link", { name: "Contact" })).toBeNull();
 });

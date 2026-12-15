@@ -24,7 +24,7 @@ test("renders the About Me section", () => {
 
 test("has the section ids the navbar links point to", () => {
   const { container } = render(<Home />);
-  for (const id of ["home", "about", "skills"]) {
+  for (const id of ["home", "about", "skills", "projects"]) {
     expect(container.querySelector(`#${id}`)).not.toBeNull();
   }
 });
