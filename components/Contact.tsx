@@ -31,8 +31,9 @@ export default function Contact() {
         Contact
       </h2>
       <p className="mt-4 text-base leading-7 text-zinc-600 sm:text-lg dark:text-zinc-400">
-        I am looking for a student developer position in Backend or Full Stack. Feel free to reach
-        out!
+        I am looking for a student developer position in Backend or Full Stack.
+        <br />
+        Feel free to reach out!
       </p>
 
       <ul className="mt-8 flex flex-wrap justify-center gap-4">
