@@ -1,5 +1,6 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
+import { isMcpRequestAllowed } from "@/lib/mcp/rate-limit";
 import { projects } from "@/lib/projects";
 
 // The site's MCP server: lets AI apps (like Claude) ask the site for information.
@@ -40,4 +41,19 @@ function explainInputError(issue: { code?: string }) {
     : undefined;
 }
 
-export { handler as GET, handler as POST };
+// Every MCP message arrives as a POST. The limit is checked before the message is read.
+export async function POST(request: Request) {
+  if (!(await isMcpRequestAllowed(request))) {
+    return Response.json(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32000, message: "Too many requests - try again in a minute" },
+      },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+  return handler(request);
+}
+
+export { handler as GET };
