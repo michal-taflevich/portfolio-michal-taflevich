@@ -18,9 +18,11 @@
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.196",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "ai": "^7.1.1",
+    "mcp-handler": "^2.6.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
