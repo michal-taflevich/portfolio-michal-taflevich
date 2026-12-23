@@ -75,3 +75,44 @@ The chat's server code is in `app/api/chat/route.ts`; its facts, rules and limit
   missing or doesn't answer, the chat refuses requests (`500`) instead of letting them through.
 - All limits (model, answer length, message length, number of messages, timeout, rate limits)
   are in `lib/chat/config.ts`.
+
+## MCP server
+
+The site has an [MCP](https://modelcontextprotocol.io) server, so AI apps like Claude can ask it
+for information: https://portfolio-michal-taflevich.vercel.app/api/mcp
+
+It has one tool, `list_projects`, which returns the projects in `lib/projects.ts` (the same list
+the Projects section shows). The server's code is in `app/api/mcp/route.ts`.
+
+- Anyone can call it without signing in, so its tools are read-only and return only public data.
+- One address can send 60 requests a minute (`lib/mcp/rate-limit.ts`). The counts live in the same
+  Upstash Redis database as the chat's. If the database is missing or doesn't answer, requests go
+  through, so the server also works locally without it.
+- The rules for changing it or adding a tool are in `.claude/skills/mcp/SKILL.md`.
+
+### Connect Claude Code
+
+To the live site:
+
+```bash
+claude mcp add --transport http portfolio https://portfolio-michal-taflevich.vercel.app/api/mcp
+```
+
+Or to your own computer, while `npm run dev` is running:
+
+```bash
+claude mcp add --transport http portfolio-local http://localhost:3000/api/mcp
+```
+
+Then ask something only the site can answer, such as "Which of Michal's projects use Python?"
+
+### Test it with MCP Inspector
+
+While `npm run dev` is running, open the Inspector in another terminal:
+
+```bash
+npx @modelcontextprotocol/inspector@latest --server-url http://localhost:3000/api/mcp --transport http
+```
+
+Turn on the server's switch, open **Tools**, choose **List projects** and select **Execute Tool**.
+To check the error for bad input, turn on **Edit as JSON** and send `{"tech": "React"}`.
