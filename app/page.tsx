@@ -12,9 +12,9 @@ export default function Home() {
     <main className="flex flex-1 flex-col">
       <section
         id="home"
-        className="mx-auto flex w-full max-w-[1120px] scroll-mt-28 flex-wrap items-center justify-between gap-x-16 gap-y-14 px-6 pt-16 pb-24 sm:scroll-mt-24 sm:px-8 sm:pt-22 sm:pb-28"
+        className="mx-auto flex w-full max-w-[1120px] scroll-mt-28 items-center justify-between gap-x-5 px-6 pt-12 pb-24 sm:gap-x-10 lg:gap-x-16 sm:scroll-mt-24 sm:px-8 sm:pt-22 sm:pb-28"
       >
-        <div className="min-w-0 flex-[999_1_520px]">
+        <div className="min-w-0 flex-1">
           <p className="rise text-sm tracking-[0.2em] text-accent uppercase">
             <span>{profile.title}</span> · <span>{profile.location.split(",")[0]}</span>
           </p>
@@ -45,11 +45,12 @@ export default function Home() {
           </div>
         </div>
 
-        {/* The photo in an arch, with a thin outline offset behind it. */}
-        <div className="rise relative mx-auto shrink-0 [animation-delay:0.2s] lg:mr-20 lg:ml-0">
+        {/* The photo in an arch, with a thin outline offset behind it.
+            It sits beside the text at every width, smaller on phones and tablets. */}
+        <div className="rise relative shrink-0 [animation-delay:0.2s] lg:mr-20">
           <div
             aria-hidden="true"
-            className="absolute -top-3 right-3 bottom-3 -left-3 rounded-t-[200px] rounded-b-xl border border-frame"
+            className="absolute -top-3 right-3 bottom-3 -left-3 rounded-t-[200px] rounded-b-xl border border-frame max-sm:-top-1.5 max-sm:right-1.5 max-sm:bottom-1.5 max-sm:-left-1.5"
           />
           <Image
             src="/michal.jpg"
@@ -57,7 +58,7 @@ export default function Home() {
             width={220}
             height={280}
             loading="eager"
-            className="relative h-[280px] w-[220px] rounded-t-[200px] rounded-b-xl object-cover"
+            className="relative h-[140px] w-[110px] rounded-t-[200px] rounded-b-xl object-cover sm:h-[220px] sm:w-[173px] lg:h-[280px] lg:w-[220px]"
           />
         </div>
       </section>
