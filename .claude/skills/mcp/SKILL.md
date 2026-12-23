@@ -18,5 +18,7 @@ description: Use when adding or changing a page or feature of
   Anything that writes or reads a user's data needs Clerk
   auth first.
 - Never return secrets, keys or another user's data.
+- No open streams: keep maxSubscriptions: 0 unless a
+  feature needs live updates.
 - Test in MCP Inspector: list tools, call each one with
   good and bad input. Then from Claude Code.
