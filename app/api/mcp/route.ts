@@ -25,7 +25,12 @@ const handler = createMcpHandler(
       () => ({ content: [{ type: "text", text: JSON.stringify(projects) }] }),
     );
   },
-  { serverInfo: { name: "michal-taflevich-portfolio", version: "1.0.0" } },
+  {
+    serverInfo: { name: "michal-taflevich-portfolio", version: "1.0.0" },
+    // No subscriptions: the tools never change while the site runs, and an open stream would let
+    // any visitor keep the server busy.
+    maxSubscriptions: 0,
+  },
 );
 
 // Says how to fix the call, so the model can try again.

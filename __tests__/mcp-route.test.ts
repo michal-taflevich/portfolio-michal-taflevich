@@ -54,3 +54,34 @@ test("an unknown tool gets an error", async () => {
 
   expect(answer.error ?? answer.result.isError).toBeTruthy();
 });
+
+test("refuses to open a subscription stream", async () => {
+  const response = await POST(
+    new Request("http://localhost/api/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "subscriptions/listen",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "subscriptions/listen",
+        params: {
+          notifications: { toolsListChanged: true },
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": { name: "test", version: "1.0.0" },
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+      }),
+    }),
+  );
+
+  // An accepted subscription answers with an open event stream instead.
+  expect(response.headers.get("content-type")).toContain("application/json");
+  expect((await response.json()).error.message).toMatch(/subscription/i);
+});
