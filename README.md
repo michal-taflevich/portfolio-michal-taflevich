@@ -84,6 +84,11 @@ for information: https://portfolio-michal-taflevich.vercel.app/api/mcp
 It has one tool, `list_projects`, which returns the projects in `lib/projects.ts` (the same list
 the Projects section shows). The server's code is in `app/api/mcp/route.ts`.
 
+In apps that support [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), the
+projects also appear as cards inside the conversation, in the site's colors and in light or dark
+mode. Other apps get the same information as text. The cards' page is in
+`lib/mcp/project-cards.ts`. It loads the site's two fonts from Google Fonts.
+
 - Anyone can call it without signing in, so its tools are read-only and return only public data.
 - One address can send 60 requests a minute (`lib/mcp/rate-limit.ts`). The counts live in the same
   Upstash Redis database as the chat's. If the database is missing or doesn't answer, requests go
@@ -116,3 +121,4 @@ npx @modelcontextprotocol/inspector@latest --server-url http://localhost:3000/ap
 
 Turn on the server's switch, open **Tools**, choose **List projects** and select **Execute Tool**.
 To check the error for bad input, turn on **Edit as JSON** and send `{"tech": "React"}`.
+To see the project cards, open **Apps** and choose **List projects**.
