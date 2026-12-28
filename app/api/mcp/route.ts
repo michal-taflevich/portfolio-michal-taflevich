@@ -1,5 +1,11 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
+import {
+  MCP_APP_MIME_TYPE,
+  PROJECT_CARDS_CSP,
+  PROJECT_CARDS_URI,
+  projectCardsHtml,
+} from "@/lib/mcp/project-cards";
 import { isMcpRequestAllowed } from "@/lib/mcp/rate-limit";
 import { projects } from "@/lib/projects";
 
@@ -21,9 +27,32 @@ const handler = createMcpHandler(
         // No input. Strict, so an unexpected argument gets an error instead of being ignored.
         inputSchema: z.strictObject({}, { error: explainInputError }),
         annotations: { readOnlyHint: true, openWorldHint: false },
+        // Apps that support it show these cards too. The others use only the text below.
+        _meta: { ui: { resourceUri: PROJECT_CARDS_URI } },
       },
       // Reads the same list the Projects section shows, so the two always match.
       () => ({ content: [{ type: "text", text: JSON.stringify(projects) }] }),
+    );
+
+    // The page with the project cards, which list_projects points to.
+    server.registerResource(
+      "project-cards",
+      PROJECT_CARDS_URI,
+      {
+        title: "Project cards",
+        description: "Michal Taflevich's projects as cards, shown with list_projects.",
+        mimeType: MCP_APP_MIME_TYPE,
+      },
+      () => ({
+        contents: [
+          {
+            uri: PROJECT_CARDS_URI,
+            mimeType: MCP_APP_MIME_TYPE,
+            text: projectCardsHtml(projects),
+            _meta: { ui: { csp: PROJECT_CARDS_CSP, prefersBorder: false } },
+          },
+        ],
+      }),
     );
   },
   {
