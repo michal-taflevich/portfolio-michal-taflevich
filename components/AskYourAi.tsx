@@ -17,8 +17,8 @@ export default function AskYourAi() {
           Ask your <em>AI</em>
         </SectionHeading>
         <p className="mx-auto mt-9 max-w-[640px] text-lg leading-[1.7] font-light text-body">
-          I built an MCP server for this site, so AI assistants like Claude can look up my projects
-          directly. Connect yours with this address:
+          I built an MCP server for this site, so AI assistants like Claude can get information
+          straight from it. Connect yours with this address:
         </p>
 
         <div className="mx-auto mt-9 flex max-w-[640px] flex-col items-center gap-4 rounded-2xl border border-card-line bg-card p-5 sm:flex-row sm:justify-between sm:ps-7">
@@ -38,8 +38,8 @@ export default function AskYourAi() {
           >
             Connectors
           </a>
-          , add a custom connector and paste the address. Then ask: &ldquo;Which of Michal&rsquo;s
-          projects use Python?&rdquo;
+          , add a custom connector and paste the address. Then ask away, for example: &ldquo;What
+          has Michal built?&rdquo;
         </p>
       </div>
     </section>
