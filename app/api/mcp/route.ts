@@ -1,11 +1,8 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-import {
-  MCP_APP_MIME_TYPE,
-  PROJECT_CARDS_CSP,
-  PROJECT_CARDS_URI,
-  projectCardsHtml,
-} from "@/lib/mcp/project-cards";
+import { CARD_PAGE_CSP, MCP_APP_MIME_TYPE } from "@/lib/mcp/card-page";
+import { PROFILE_CARD_URI, profileCardHtml, publicProfile } from "@/lib/mcp/profile-card";
+import { PROJECT_CARDS_URI, projectCardsHtml } from "@/lib/mcp/project-cards";
 import { isMcpRequestAllowed } from "@/lib/mcp/rate-limit";
 import { projects } from "@/lib/projects";
 
@@ -25,7 +22,7 @@ const handler = createMcpHandler(
           "Use it to answer questions about what Michal has built or which technologies the " +
           "projects use. Takes no arguments.",
         // No input. Strict, so an unexpected argument gets an error instead of being ignored.
-        inputSchema: z.strictObject({}, { error: explainInputError }),
+        inputSchema: z.strictObject({}, { error: explainInputError("list_projects") }),
         annotations: { readOnlyHint: true, openWorldHint: false },
         // Apps that support it show these cards too. The others use only the text below.
         _meta: { ui: { resourceUri: PROJECT_CARDS_URI } },
@@ -49,7 +46,44 @@ const handler = createMcpHandler(
             uri: PROJECT_CARDS_URI,
             mimeType: MCP_APP_MIME_TYPE,
             text: projectCardsHtml(projects),
-            _meta: { ui: { csp: PROJECT_CARDS_CSP, prefersBorder: false } },
+            _meta: { ui: { csp: CARD_PAGE_CSP, prefersBorder: false } },
+          },
+        ],
+      }),
+    );
+
+    server.registerTool(
+      "get_profile",
+      {
+        title: "Get profile",
+        description:
+          "Returns who Michal Taflevich is: name, title, location, a short introduction, spoken " +
+          "languages, strengths, interests, and the kind of job Michal is looking for. Use it to " +
+          "answer general questions about Michal, or whether Michal fits a position. For " +
+          "Michal's projects, use list_projects. Takes no arguments.",
+        inputSchema: z.strictObject({}, { error: explainInputError("get_profile") }),
+        annotations: { readOnlyHint: true, openWorldHint: false },
+        _meta: { ui: { resourceUri: PROFILE_CARD_URI } },
+      },
+      () => ({ content: [{ type: "text", text: JSON.stringify(publicProfile) }] }),
+    );
+
+    // The page with the profile card, which get_profile points to.
+    server.registerResource(
+      "profile-card",
+      PROFILE_CARD_URI,
+      {
+        title: "Profile card",
+        description: "Who Michal Taflevich is, as a card, shown with get_profile.",
+        mimeType: MCP_APP_MIME_TYPE,
+      },
+      () => ({
+        contents: [
+          {
+            uri: PROFILE_CARD_URI,
+            mimeType: MCP_APP_MIME_TYPE,
+            text: profileCardHtml(publicProfile),
+            _meta: { ui: { csp: CARD_PAGE_CSP, prefersBorder: false } },
           },
         ],
       }),
@@ -64,10 +98,11 @@ const handler = createMcpHandler(
 );
 
 // Says how to fix the call, so the model can try again.
-function explainInputError(issue: { code?: string }) {
-  return issue.code === "unrecognized_keys"
-    ? "list_projects takes no arguments. Call it again with an empty object: {}"
-    : undefined;
+function explainInputError(toolName: string) {
+  return (issue: { code?: string }) =>
+    issue.code === "unrecognized_keys"
+      ? `${toolName} takes no arguments. Call it again with an empty object: {}`
+      : undefined;
 }
 
 // Every MCP message arrives as a POST. The limit is checked before the message is read.
