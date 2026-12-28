@@ -1,4 +1,5 @@
 import Image from "next/image";
+import AskYourAi from "@/components/AskYourAi";
 import Chat from "@/components/Chat";
 import Contact from "@/components/Contact";
 import Ornament from "@/components/Ornament";
@@ -79,6 +80,8 @@ export default function Home() {
       <Skills />
 
       <Projects />
+
+      <AskYourAi />
 
       <Contact />
 
