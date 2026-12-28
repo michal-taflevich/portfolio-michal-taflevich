@@ -81,13 +81,19 @@ The chat's server code is in `app/api/chat/route.ts`; its facts, rules and limit
 The site has an [MCP](https://modelcontextprotocol.io) server, so AI apps like Claude can ask it
 for information: https://portfolio-michal-taflevich.vercel.app/api/mcp
 
-It has one tool, `list_projects`, which returns the projects in `lib/projects.ts` (the same list
-the Projects section shows). The server's code is in `app/api/mcp/route.ts`.
+Its code is in `app/api/mcp/route.ts`, and it has these tools:
+
+| Tool            | What it returns                                                                                          | Where the information is |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `list_projects` | The projects the Projects section shows                                                                  | `lib/projects.ts`        |
+| `get_profile`   | Who Michal is: introduction, location, languages, strengths, interests and the job Michal is looking for | `lib/chat/profile.ts`    |
+
+`get_profile` returns only the fields listed in `lib/mcp/profile-card.ts`, never the whole profile.
 
 In apps that support [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), the
-projects also appear as cards inside the conversation, in the site's colors and in light or dark
-mode. Other apps get the same information as text. The cards' page is in
-`lib/mcp/project-cards.ts`. It loads the site's two fonts from Google Fonts.
+answers also appear as cards inside the conversation, in the site's colors and in light or dark
+mode. Other apps get the same information as text. The cards' shared page is in
+`lib/mcp/card-page.ts`. It loads the site's two fonts from Google Fonts.
 
 - Anyone can call it without signing in, so its tools are read-only and return only public data.
 - One address can send 60 requests a minute (`lib/mcp/rate-limit.ts`). The counts live in the same
@@ -121,4 +127,4 @@ npx @modelcontextprotocol/inspector@latest --server-url http://localhost:3000/ap
 
 Turn on the server's switch, open **Tools**, choose **List projects** and select **Execute Tool**.
 To check the error for bad input, turn on **Edit as JSON** and send `{"tech": "React"}`.
-To see the project cards, open **Apps** and choose **List projects**.
+To see a tool's cards, open **Apps** and choose the tool.
