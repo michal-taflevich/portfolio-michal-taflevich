@@ -8,7 +8,7 @@ function link(url: string, text: string, name: string) {
   return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="${text}: ${name}">${text} <span aria-hidden="true">→</span></a>`;
 }
 
-function card({ title, description, tech, repo, demo, video, team, inDevelopment }: Project) {
+function card({ title, description, tech, repo, site, demo, video, team, inDevelopment }: Project) {
   const name = escapeHtml(title);
   return `<article>
 ${inDevelopment ? `<span class="badge">In development</span>` : ""}
@@ -17,6 +17,7 @@ ${team ? `<p class="team">${escapeHtml(team)}</p>` : ""}
 <p class="description">${escapeHtml(description)}</p>
 ${tagList("Technologies", tech)}
 <p class="links">
+${site ? link(site, "Visit the site", name) : ""}
 ${demo ? link(demo, "Try the demo", name) : ""}
 ${video ? link(video, "Watch the video", name) : ""}
 ${link(repo, "View on GitHub", name)}

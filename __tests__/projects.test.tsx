@@ -47,6 +47,21 @@ test("each card links to its GitHub repository in a new, safe tab", () => {
   });
 });
 
+test("only projects with a live site link to it, in a new, safe tab", () => {
+  render(<Projects />);
+  const cards = screen.getAllByRole("article");
+  projects.forEach(({ title, site }, i) => {
+    const link = within(cards[i]).queryByRole("link", {
+      name: (name) => name.startsWith(`Visit the site: ${title}`),
+    });
+    expect(link?.getAttribute("href")).toBe(site);
+    if (!link) return;
+    expect(site).toMatch(/^https:\/\//);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+});
+
 test("only projects with a demo link to it, in a new, safe tab", () => {
   render(<Projects />);
   const cards = screen.getAllByRole("article");
