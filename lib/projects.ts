@@ -50,7 +50,7 @@ export const projects: Project[] = [
     tech: ["Python", "Jupyter", "Google Colab"],
     repo: "https://github.com/michal-taflevich/Machine-Learning",
     demo: "https://michal-taflevich.github.io/Machine-Learning/demo/",
-    team: "Team of 3",
+    team: "Team of 3 · Machine Learning course",
   },
   {
     title: "Multi-Client Chat & TCP/IP Analysis",
@@ -61,6 +61,6 @@ export const projects: Project[] = [
     tech: ["Python", "Sockets", "Multi-threading", "Tkinter", "Wireshark"],
     repo: "https://github.com/michal-taflevich/Computer-Networks-Project",
     video: "https://github.com/michal-taflevich/Computer-Networks-Project/blob/main/demo/demo.mp4",
-    team: "Team of 2",
+    team: "Team of 2 · Computer Networks course",
   },
 ];
