@@ -1,41 +1,47 @@
+# Michal Taflevich's Portfolio
+
+My personal website: who I am, what I work with and the projects I have built. Visitors can ask an AI chat about me, or connect their own AI app to the site.
+
 **Live site:** https://portfolio-michal-taflevich.vercel.app
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+[![The top of the site: name, short introduction and photo](docs/site.png)](https://portfolio-michal-taflevich.vercel.app)
 
-## Getting Started
+## What's on the site
 
-First, run the development server:
+- **About, Skills, Projects and Contact** on one page, in light or dark mode. The site remembers the visitor's choice.
+- **Project cards** with links to the code and, where there is one, to a demo or a video.
+- **[AI chat](#ai-chat)** that answers visitors' questions about me, and only about me.
+- **[MCP server](#mcp-server)** that lets AI apps like Claude get information straight from the site.
+
+## Built with
+
+- **Site:** Next.js, React, TypeScript, Tailwind CSS
+- **AI chat:** Vercel AI SDK and AI Gateway, Upstash Redis for the rate limits
+- **MCP server:** `mcp-handler`, Zod
+- **Quality:** Vitest, React Testing Library, ESLint, Prettier, GitHub Actions
+- **Hosting:** Vercel
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22, the version the automatic checks use.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. The site and the MCP server work right away. The chat needs the setup described in [AI chat](#ai-chat); without it, it answers that it is not available.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Folder        | What is in it                                               |
+| ------------- | ----------------------------------------------------------- |
+| `app/`        | The page, its styles, and the chat and MCP server addresses |
+| `components/` | The parts of the page, such as the navbar and project cards |
+| `lib/`        | The site's content, and the logic of the chat and the MCP   |
+| `__tests__/`  | The tests                                                   |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To add a project, add it to the list in `lib/projects.ts`. The site and the MCP server both read it. What the chat knows is in `lib/chat/profile.ts`.
 
 ## Code quality tools
 
@@ -47,7 +53,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | `npm run format:check` | Prettier                       | Checks formatting without changing files                    |
 | `npm run lint`         | ESLint (linter)                | Finds bugs and bad patterns; fails on any warning           |
 | `npm run lint:fix`     | ESLint                         | Same as lint, and fixes what it can                         |
-| `npm run typecheck`    | TypeScript                     | Checks types (`tsc --noEmit`)                               |
+| `npm run typecheck`    | TypeScript                     | Checks types (`next typegen`, `tsc --noEmit`)               |
 | `npm test`             | Vitest + React Testing Library | Runs the tests in `__tests__/`                              |
 | `npm run test:watch`   | Vitest                         | Runs the tests again whenever a file changes                |
 
