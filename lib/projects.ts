@@ -13,7 +13,8 @@ export type Project = {
   site?: string;
   // A page where visitors can try the project. Leave out if there is none.
   demo?: string;
-  // A video of the project. Leave out if there is none.
+  // A video that plays when the link opens. Put the file in public/ and use its full address,
+  // because AI apps get this link too. Leave out if there is none.
   video?: string;
   // Who built it. Leave out for a solo project.
   team?: string;
@@ -62,7 +63,7 @@ export const projects: Project[] = [
       "the network layer.",
     tech: ["Python", "Sockets", "Multi-threading", "Tkinter", "Wireshark"],
     repo: "https://github.com/michal-taflevich/Computer-Networks-Project",
-    video: "https://github.com/michal-taflevich/Computer-Networks-Project/blob/main/demo/demo.mp4",
+    video: "https://portfolio-michal-taflevich.vercel.app/chat-video.mp4",
     team: "Team of 2 · Computer Networks course",
   },
 ];
