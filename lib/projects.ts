@@ -9,6 +9,8 @@ export type Project = {
   tech: string[];
   // The project's GitHub repository.
   repo: string;
+  // A page where visitors can try the project. Leave out if there is none.
+  demo?: string;
   // Who built it. Leave out for a solo project.
   team?: string;
   // true = still being built: the card shows an "In development" badge.
@@ -40,10 +42,11 @@ export const projects: Project[] = [
     title: "Emotion Classification in Text",
     description:
       "A machine learning model that classifies short texts into six emotions, using " +
-      "Multinomial Naive Bayes with N-grams and Grid Search with 5-fold cross-validation. " +
-      "Reached a macro F1 score of 0.73.",
+      "Multinomial Naive Bayes written from scratch and Grid Search with 5-fold " +
+      "cross-validation. Reached a macro F1 score of 0.77.",
     tech: ["Python", "Jupyter", "Google Colab"],
     repo: "https://github.com/michal-taflevich/Machine-Learning",
+    demo: "https://michal-taflevich.github.io/Machine-Learning/demo/",
     team: "Team of 3",
   },
   {
