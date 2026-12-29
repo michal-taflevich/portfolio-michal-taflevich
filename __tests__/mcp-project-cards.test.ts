@@ -14,14 +14,14 @@ test("shows a card for every project, with the same facts as the site", () => {
   const cards = parse(projectCardsHtml(projects)).querySelectorAll("article");
 
   expect(cards).toHaveLength(projects.length);
-  projects.forEach(({ title, description, tech, repo, demo, team, inDevelopment }, i) => {
+  projects.forEach(({ title, description, tech, repo, demo, video, team, inDevelopment }, i) => {
     const card = cards[i];
     expect(card.querySelector("h2")?.textContent).toBe(title);
     expect(card.querySelector(".description")?.textContent).toBe(description);
     expect(card.querySelector(".team")?.textContent).toBe(team);
     expect([...card.querySelectorAll("li")].map((li) => li.textContent)).toEqual(tech);
     expect([...card.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(
-      demo ? [demo, repo] : [repo],
+      [demo, video, repo].filter(Boolean),
     );
     expect(card.querySelector(".badge") !== null).toBe(Boolean(inDevelopment));
   });
@@ -31,7 +31,15 @@ test("project text can't add HTML to the page", () => {
   const nasty = `"><img src=x onerror=alert(1)>`;
   const page = parse(
     projectCardsHtml([
-      { title: nasty, description: nasty, tech: [nasty], repo: nasty, demo: nasty, team: nasty },
+      {
+        title: nasty,
+        description: nasty,
+        tech: [nasty],
+        repo: nasty,
+        demo: nasty,
+        video: nasty,
+        team: nasty,
+      },
     ]),
   );
 

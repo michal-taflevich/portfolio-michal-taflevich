@@ -18,8 +18,8 @@ const handler = createMcpHandler(
         // The AI model reads this text to decide when to use the tool.
         description:
           "Lists all the projects in Michal Taflevich's portfolio, with each project's title, " +
-          "description, technologies, GitHub link, demo link if there is one, team, and whether it " +
-          "is still in development. Use it to answer questions about what Michal has built or " +
+          "description, technologies, GitHub link, demo or video link if there is one, team, " +
+          "and whether it is still in development. Use it to answer questions about what Michal has built or " +
           "which technologies the projects use. Takes no arguments.",
         // No input. Strict, so an unexpected argument gets an error instead of being ignored.
         inputSchema: z.strictObject({}, { error: explainInputError("list_projects") }),

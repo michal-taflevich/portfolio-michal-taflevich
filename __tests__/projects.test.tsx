@@ -62,6 +62,21 @@ test("only projects with a demo link to it, in a new, safe tab", () => {
   });
 });
 
+test("only projects with a video link to it, in a new, safe tab", () => {
+  render(<Projects />);
+  const cards = screen.getAllByRole("article");
+  projects.forEach(({ title, video }, i) => {
+    const link = within(cards[i]).queryByRole("link", {
+      name: (name) => name.startsWith(`Watch the video: ${title}`),
+    });
+    expect(link?.getAttribute("href")).toBe(video);
+    if (!link) return;
+    expect(video).toMatch(/^https:\/\//);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+});
+
 test("only projects still being built show the In development badge", () => {
   render(<Projects />);
   const cards = screen.getAllByRole("article");
