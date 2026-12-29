@@ -4,7 +4,11 @@ import type { Project } from "@/lib/projects";
 // The project cards that AI apps show when they call list_projects.
 export const PROJECT_CARDS_URI = "ui://portfolio/project-cards.html";
 
-function card({ title, description, tech, repo, team, inDevelopment }: Project) {
+function link(url: string, text: string, name: string) {
+  return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="${text}: ${name}">${text} <span aria-hidden="true">→</span></a>`;
+}
+
+function card({ title, description, tech, repo, demo, team, inDevelopment }: Project) {
   const name = escapeHtml(title);
   return `<article>
 ${inDevelopment ? `<span class="badge">In development</span>` : ""}
@@ -12,7 +16,10 @@ ${inDevelopment ? `<span class="badge">In development</span>` : ""}
 ${team ? `<p class="team">${escapeHtml(team)}</p>` : ""}
 <p class="description">${escapeHtml(description)}</p>
 ${tagList("Technologies", tech)}
-<a href="${escapeHtml(repo)}" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: ${name}">View on GitHub <span aria-hidden="true">→</span></a>
+<p class="links">
+${demo ? link(demo, "Try the demo", name) : ""}
+${link(repo, "View on GitHub", name)}
+</p>
 </article>`;
 }
 

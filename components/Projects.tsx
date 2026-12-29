@@ -1,5 +1,36 @@
+import type { ReactNode } from "react";
 import SectionHeading from "@/components/SectionHeading";
 import { projects } from "@/lib/projects";
+
+// A link at the bottom of a card. It opens in a new tab.
+function ProjectLink({
+  href,
+  project,
+  children,
+}: {
+  href: string;
+  project: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline-grow pt-3 pb-1 text-sm tracking-[0.1em] uppercase outline-none hover:text-accent focus-visible:text-accent"
+    >
+      {children}
+      <span
+        aria-hidden="true"
+        className="ms-1.5 inline-block transition-transform duration-300 group-hover:translate-x-1"
+      >
+        →
+      </span>
+      {/* Screen readers hear which project and that a new tab opens */}
+      <span className="sr-only">: {project} (opens in a new tab)</span>
+    </a>
+  );
+}
 
 export default function Projects() {
   return (
@@ -12,7 +43,7 @@ export default function Projects() {
 
       {/* 1 card per row on phones, 2 from md up. */}
       <ul className="mt-14 grid gap-7 md:grid-cols-2">
-        {projects.map(({ title, description, tech, repo, team, inDevelopment }) => (
+        {projects.map(({ title, description, tech, repo, demo, team, inDevelopment }) => (
           <li key={title} className="flex">
             {/* On hover the card lifts a little and gets a soft rose border and glow. */}
             <article className="card-glow group flex w-full flex-col gap-3.5 rounded-2xl border border-card-line bg-card p-8 transition duration-300 hover:-translate-y-1.5 hover:border-card-hover motion-reduce:hover:translate-y-0 sm:p-10">
@@ -37,23 +68,17 @@ export default function Projects() {
                 ))}
               </ul>
 
-              {/* mt-auto pushes the link to the bottom, so links line up across a row */}
-              <a
-                href={repo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-grow mt-auto self-start pt-3 pb-1 text-sm tracking-[0.1em] uppercase outline-none hover:text-accent focus-visible:text-accent"
-              >
-                View on GitHub
-                <span
-                  aria-hidden="true"
-                  className="ms-1.5 inline-block transition-transform duration-300 group-hover:translate-x-1"
-                >
-                  →
-                </span>
-                {/* Screen readers hear which project and that a new tab opens */}
-                <span className="sr-only">: {title} (opens in a new tab)</span>
-              </a>
+              {/* mt-auto pushes the links to the bottom, so they line up across a row */}
+              <div className="mt-auto flex flex-wrap gap-x-7">
+                {demo && (
+                  <ProjectLink href={demo} project={title}>
+                    Try the demo
+                  </ProjectLink>
+                )}
+                <ProjectLink href={repo} project={title}>
+                  View on GitHub
+                </ProjectLink>
+              </div>
             </article>
           </li>
         ))}

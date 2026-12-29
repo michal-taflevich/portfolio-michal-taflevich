@@ -81,9 +81,8 @@ li {
   font-size: 12px;
   font-weight: 400;
 }
+.links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: auto; padding-top: 6px; }
 a {
-  margin-top: auto;
-  padding-top: 6px;
   color: var(--ink);
   font-size: 13px;
   font-weight: 400;
