@@ -9,6 +9,8 @@ export type Project = {
   tech: string[];
   // The project's GitHub repository.
   repo: string;
+  // The project itself, live on the web. Leave out if there is none.
+  site?: string;
   // A page where visitors can try the project. Leave out if there is none.
   demo?: string;
   // A video of the project. Leave out if there is none.
@@ -38,7 +40,7 @@ export const projects: Project[] = [
       "and a bar chart of the whole year.",
     tech: ["React", "MUI", "Vite"],
     repo: "https://github.com/ofiravivi1/cost-manager-project",
-    demo: "https://cost-manager-project.netlify.app/",
+    site: "https://cost-manager-project.netlify.app/",
     team: "Team of 2 · Client-Side Development course",
   },
   {

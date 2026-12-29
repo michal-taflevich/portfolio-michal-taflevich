@@ -9,7 +9,7 @@ My personal website: who I am, what I work with and the projects I have built. V
 ## What's on the site
 
 - **About, Skills, Projects and Contact** on one page, in light or dark mode. The site remembers the visitor's choice.
-- **Project cards** with links to the code and, where there is one, to a demo or a video.
+- **Project cards** with links to the code and, where there is one, to the live site, a demo or a video.
 - **[AI chat](#ai-chat)** that answers visitors' questions about me, and only about me.
 - **[MCP server](#mcp-server)** that lets AI apps like Claude get information straight from the site.
 
