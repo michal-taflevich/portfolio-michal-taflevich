@@ -34,11 +34,12 @@ export const projects: Project[] = [
     title: "Cost Manager",
     description:
       "A personal expense manager that runs entirely in the browser: add costs by category, " +
-      "convert between ILS, USD, EUR and GBP, and view monthly and yearly reports.",
-    tech: ["React"],
+      "convert between ILS, USD, EUR and GBP, and see a monthly report, a pie chart by category " +
+      "and a bar chart of the whole year.",
+    tech: ["React", "MUI", "Vite"],
     repo: "https://github.com/ofiravivi1/cost-manager-project",
+    demo: "https://cost-manager-project.netlify.app/",
     team: "Team of 2 · Client-Side Development course",
-    inDevelopment: true,
   },
   {
     title: "Emotion Classification in Text",
