@@ -1,8 +1,13 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-import { CARD_PAGE_CSP, MCP_APP_MIME_TYPE } from "@/lib/mcp/card-page";
-import { PROFILE_CARD_URI, profileCardHtml, publicProfile } from "@/lib/mcp/profile-card";
-import { PROJECT_CARDS_URI, projectCardsHtml } from "@/lib/mcp/project-cards";
+import { CARD_PAGE_CSP, LIVE_CARDS_KEY, MCP_APP_MIME_TYPE } from "@/lib/mcp/card-page";
+import {
+  PROFILE_CARD_URI,
+  profileCard,
+  profileCardHtml,
+  publicProfile,
+} from "@/lib/mcp/profile-card";
+import { PROJECT_CARDS_URI, projectCards, projectCardsHtml } from "@/lib/mcp/project-cards";
 import { isMcpRequestAllowed } from "@/lib/mcp/rate-limit";
 import { projects } from "@/lib/projects";
 
@@ -28,7 +33,7 @@ const handler = createMcpHandler(
         _meta: { ui: { resourceUri: PROJECT_CARDS_URI } },
       },
       // Reads the same list the Projects section shows, so the two always match.
-      () => ({ content: [{ type: "text", text: JSON.stringify(projects) }] }),
+      () => answerWithCards(projects, projectCards(projects)),
     );
 
     // The page with the project cards, which list_projects points to.
@@ -65,7 +70,7 @@ const handler = createMcpHandler(
         annotations: { readOnlyHint: true, openWorldHint: false },
         _meta: { ui: { resourceUri: PROFILE_CARD_URI } },
       },
-      () => ({ content: [{ type: "text", text: JSON.stringify(publicProfile) }] }),
+      () => answerWithCards(publicProfile, profileCard(publicProfile)),
     );
 
     // The page with the profile card, which get_profile points to.
@@ -96,6 +101,24 @@ const handler = createMcpHandler(
     maxSubscriptions: 0,
   },
 );
+
+// Tells the AI model not to write again what the cards already show.
+const CARDS_NOTE =
+  "The user already sees all of this as cards, right above your answer. Don't repeat it in a " +
+  "list or a table: reply with one short sentence, or with only the answer to the user's " +
+  "question. Give the full details only if the user asks for them in text, or if you know that " +
+  "your app can't show cards.";
+
+// A tool's answer: the facts and the note for the model, and the up-to-date cards for the page.
+function answerWithCards(facts: object, cards: string) {
+  return {
+    content: [
+      { type: "text" as const, text: JSON.stringify(facts) },
+      { type: "text" as const, text: CARDS_NOTE },
+    ],
+    _meta: { [LIVE_CARDS_KEY]: cards },
+  };
+}
 
 // Says how to fix the call, so the model can try again.
 function explainInputError(toolName: string) {

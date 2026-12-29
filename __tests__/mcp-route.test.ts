@@ -2,8 +2,9 @@
 import { expect, test } from "vitest";
 import { POST } from "../app/api/mcp/route";
 import { profile } from "../lib/chat/profile";
-import { profileCardHtml, publicProfile } from "../lib/mcp/profile-card";
-import { projectCardsHtml } from "../lib/mcp/project-cards";
+import { LIVE_CARDS_KEY } from "../lib/mcp/card-page";
+import { profileCard, profileCardHtml, publicProfile } from "../lib/mcp/profile-card";
+import { projectCards, projectCardsHtml } from "../lib/mcp/project-cards";
 import { projects } from "../lib/projects";
 
 // Sends one MCP message to the server, the way an AI app does, and returns the answer.
@@ -78,6 +79,16 @@ test.each([
     mimeType: "text/html;profile=mcp-app",
     text: html,
   });
+});
+
+test.each([
+  ["list_projects", projectCards(projects)],
+  ["get_profile", profileCard(publicProfile)],
+])("%s sends up-to-date cards and asks the model not to repeat them", async (name, cards) => {
+  const { result } = await send("tools/call", { name, arguments: {} });
+
+  expect(result._meta[LIVE_CARDS_KEY]).toBe(cards);
+  expect(result.content[1].text).toContain("Don't repeat it");
 });
 
 test("an unknown page gets an error", async () => {

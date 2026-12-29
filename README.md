@@ -101,6 +101,11 @@ answers also appear as cards inside the conversation, in the site's colors and i
 mode. Other apps get the same information as text. The cards' shared page is in
 `lib/mcp/card-page.ts`. It loads the site's two fonts from Google Fonts.
 
+AI apps may keep an old copy of that page, so every answer also brings the up-to-date cards, and
+the page shows those. After changing the page's styles or script, raise the version in the card
+addresses (`PROJECT_CARDS_URI` and `PROFILE_CARD_URI`). Each answer also asks the AI model not to
+repeat in text what the cards show.
+
 - Anyone can call it without signing in, so its tools are read-only and return only public data.
 - One address can send 60 requests a minute (`lib/mcp/rate-limit.ts`). The counts live in the same
   Upstash Redis database as the chat's. If the database is missing or doesn't answer, requests go
