@@ -93,6 +93,10 @@ a {
 a:hover, a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
 `;
 
+// The key of the up-to-date cards inside a tool's answer. AI apps may keep an old copy of the
+// page, so every answer brings its own cards and the page shows those.
+export const LIVE_CARDS_KEY = "portfolio/cards";
+
 // Runs inside the frame and talks to the AI app with messages (JSON-RPC over postMessage).
 const script = `
 const app = window.parent;
@@ -106,6 +110,11 @@ function useTheme(context) {
   if (context?.theme === "light" || context?.theme === "dark") {
     root.style.colorScheme = context.theme;
   }
+}
+
+// Replace the cards that came with the page, which may be old, with the ones in the answer.
+function showLiveCards(cards) {
+  if (typeof cards === "string") document.querySelector("main").innerHTML = cards;
 }
 
 // Tell the app how tall the cards are, so the frame fits them.
@@ -125,6 +134,8 @@ window.addEventListener("message", ({ source, data }) => {
     new ResizeObserver(reportHeight).observe(root);
   } else if (data.method === "ui/notifications/host-context-changed") {
     useTheme(data.params);
+  } else if (data.method === "ui/notifications/tool-result") {
+    showLiveCards(data.params?._meta?.["${LIVE_CARDS_KEY}"]);
   } else if (data.method === "ui/resource-teardown") {
     send({ id: data.id, result: {} });
   }
@@ -165,7 +176,7 @@ export function tagList(label: string, items: string[]) {
 }
 
 // Puts cards (ready, safe HTML) in a full page.
-export function cardPageHtml(title: string, cards: string[]) {
+export function cardPageHtml(title: string, cards: string) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -176,7 +187,7 @@ export function cardPageHtml(title: string, cards: string[]) {
 <style>${styles}</style>
 </head>
 <body>
-<main>${cards.join("\n")}</main>
+<main>${cards}</main>
 <script>${script}</script>
 </body>
 </html>`;

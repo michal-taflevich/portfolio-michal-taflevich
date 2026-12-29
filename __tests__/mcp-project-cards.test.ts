@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { projectCardsHtml } from "../lib/mcp/project-cards";
+import { LIVE_CARDS_KEY } from "../lib/mcp/card-page";
+import { projectCards, projectCardsHtml } from "../lib/mcp/project-cards";
 import { projects } from "../lib/projects";
 
 afterEach(() => {
@@ -126,6 +127,27 @@ test("a click on a GitHub link asks the AI app to open it", () => {
     method: "ui/open-link",
     params: { url: projects[0].repo },
   });
+});
+
+test("replaces old cards with the ones in the tool's answer", () => {
+  const { page, receive } = openCards();
+  receive(connected);
+
+  const updated = [{ ...projects[0], title: "A new project" }];
+  receive({
+    jsonrpc: "2.0",
+    method: "ui/notifications/tool-result",
+    params: { content: [], _meta: { [LIVE_CARDS_KEY]: projectCards(updated) } },
+  });
+  expect([...page.querySelectorAll("h2")].map((h2) => h2.textContent)).toEqual(["A new project"]);
+});
+
+test("keeps the page's own cards when the answer comes without cards", () => {
+  const { page, receive } = openCards();
+  receive(connected);
+
+  receive({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [] } });
+  expect(page.querySelectorAll("article")).toHaveLength(projects.length);
 });
 
 test("answers when the AI app closes the cards", () => {
